@@ -1,0 +1,42 @@
+# ---------- Java / Maven ----------
+backend/target/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---------- Node / Vite ----------
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+pnpm-debug.log*
+
+# ---------- IDE ----------
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# ---------- OS ----------
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---------- 本地配置 / 敏感信息 ----------
+application-local.yml
+application-local.yaml
+*.local
+.mvn-settings.local.xml
+.env
+.env.local
+
+# ---------- 本地 Maven 仓库（沙箱环境用工作区内仓库） ----------
+.m2repo/
+
+# ---------- 日志与临时文件 ----------
+logs/
+*.log
+_ref_*.txt
+_acl_recovery/

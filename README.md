@@ -1,0 +1,93 @@
+# 明日方舟 · 集成战略 Wiki
+
+> Spring Boot 3 + Vue 3 前后端分离课程大作业
+> 面向《明日方舟》肉鸽玩法「集成战略」（Integrated Strategies）的玩家协作文档站
+
+## 1. 项目定位
+
+集成战略的攻略信息长期散落在直播录像、贴吧长帖和零散 wiki 页里：事件怎么触发、选项选哪个、
+这个藏品哪几层能刷到——玩家缺一个**结构化的、可协作维护的**数据站。
+
+本项目把「主题 → 事件 → 选项」与「藏品」两条数据线做成可筛可选的结构化模型，并在此之上实现
+**管理员录入 + 玩家提交修改申请 + 审核落库 + 版本留痕**的协作闭环。
+
+## 2. 技术栈
+
+| 层次 | 选型 |
+|---|---|
+| 后端 | Spring Boot 3.5.16 / JDK 17 / MyBatis-Plus 3.5.18 |
+| 数据库 | MySQL 8.0（utf8mb4） |
+| 鉴权 | JWT（无状态，见 `docs/auth-design.md` 中的取舍说明） |
+| 前端 | Vue 3 + Vite + Element Plus + Axios + Pinia |
+| AI | Spring AI：基于藏品/事件数据的智能问答 |
+
+## 3. 目录结构
+
+```
+Rougelike_wiki/
+├── db/
+│   ├── schema.sql          # 建表脚本（12 张表）
+│   └── seed.sql            # 初始化数据
+├── backend/                # Spring Boot 后端
+│   └── src/main/java/com/arknights/wiki/
+│       ├── common/         # 统一返回、异常、分页
+│       ├── config/         # MyBatis-Plus、Web、跨域
+│       ├── security/       # JWT 工具、拦截器、当前用户上下文
+│       ├── entity/         # 实体
+│       ├── mapper/         # Mapper
+│       ├── service/        # 业务
+│       ├── controller/     # 接口
+│       ├── dto/            # 入参/出参
+│       └── aop/            # 操作日志切面
+├── frontend/               # Vue 3 前端
+└── docs/                   # 设计文档、接口文档、AI 使用记录
+```
+
+## 4. 本地启动
+
+### 4.1 数据库
+
+```bash
+mysql -u root -p < db/schema.sql
+mysql -u root -p < db/seed.sql
+```
+
+首次运行前请先创建业务账号（避免应用直接用 root）：
+
+```sql
+CREATE USER IF NOT EXISTS 'wiki'@'localhost' IDENTIFIED BY 'wiki@123456';
+GRANT ALL PRIVILEGES ON arknights_wiki.* TO 'wiki'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+### 4.2 后端
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+默认端口 `8080`，统一前缀 `/api`。
+
+### 4.3 前端
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+默认端口 `5173`，开发环境通过 Vite 代理转发 `/api` 到后端。
+
+## 5. 内置账号
+
+| 账号 | 密码 | 角色 |
+|---|---|---|
+| `admin` | `admin123` | ADMIN（可录入数据、审核申请） |
+| `chronicler` | `123456` | USER（可提交修改申请、收藏） |
+
+## 6. 文档
+
+- `docs/auth-design.md` — 鉴权方案取舍（JWT vs Session）
+- `docs/api.md` — 接口文档
+- `docs/ai-usage-log.md` — AI 使用记录（作业要求）
