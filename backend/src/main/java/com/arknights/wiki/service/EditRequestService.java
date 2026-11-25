@@ -35,7 +35,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -144,7 +143,9 @@ public class EditRequestService {
                 .eq(StringUtils.hasText(status), IsEditRequest::getStatus, status)
                 .orderByDesc(IsEditRequest::getId);
         Page<IsEditRequest> result = requestMapper.selectPage(new Page<>(page, size), wrapper);
-        return PageResult.of(result, toVO(Function.identity()));
+        PageResult<EditRequestVO> pageResult = PageResult.of(result, this::toVO);
+        fillNicknames(pageResult.getRecords());
+        return pageResult;
     }
 
     /**
@@ -155,7 +156,9 @@ public class EditRequestService {
                 .eq(IsEditRequest::getStatus, WikiDict.STATUS_PENDING)
                 .orderByAsc(IsEditRequest::getId);
         Page<IsEditRequest> result = requestMapper.selectPage(new Page<>(page, size), wrapper);
-        return PageResult.of(result, toVO(Function.identity()));
+        PageResult<EditRequestVO> pageResult = PageResult.of(result, this::toVO);
+        fillNicknames(pageResult.getRecords());
+        return pageResult;
     }
 
     /**
@@ -347,32 +350,26 @@ public class EditRequestService {
         profileMapper.updateById(profile);
     }
 
-    private EditRequestVO toVOFast(IsEditRequest request) {
-        return toVO(Function.identity()).apply(request);
-    }
-
     /**
-     * 实体 → VO，并批量补齐提交人/审核人昵称（避免 N+1 查询）。
+     * 实体 → VO。昵称由 {@link #fillNicknames(List)} 批量补齐，这里只做字段搬运。
      */
-    private Function<IsEditRequest, EditRequestVO> toVO(Function<IsEditRequest, IsEditRequest> mapper) {
-        return request -> {
-            EditRequestVO vo = new EditRequestVO();
-            vo.setId(request.getId());
-            vo.setUserId(request.getUserId());
-            vo.setTargetType(request.getTargetType());
-            vo.setTargetId(request.getTargetId());
-            vo.setTargetName(request.getTargetName());
-            vo.setAction(request.getAction());
-            vo.setReason(request.getReason());
-            vo.setStatus(request.getStatus());
-            vo.setBeforeJson(request.getBeforeJson());
-            vo.setAfterJson(request.getAfterJson());
-            vo.setReviewerId(request.getReviewerId());
-            vo.setReviewComment(request.getReviewComment());
-            vo.setReviewTime(request.getReviewTime());
-            vo.setCreateTime(request.getCreateTime());
-            return vo;
-        };
+    private EditRequestVO toVO(IsEditRequest request) {
+        EditRequestVO vo = new EditRequestVO();
+        vo.setId(request.getId());
+        vo.setUserId(request.getUserId());
+        vo.setTargetType(request.getTargetType());
+        vo.setTargetId(request.getTargetId());
+        vo.setTargetName(request.getTargetName());
+        vo.setAction(request.getAction());
+        vo.setReason(request.getReason());
+        vo.setStatus(request.getStatus());
+        vo.setBeforeJson(request.getBeforeJson());
+        vo.setAfterJson(request.getAfterJson());
+        vo.setReviewerId(request.getReviewerId());
+        vo.setReviewComment(request.getReviewComment());
+        vo.setReviewTime(request.getReviewTime());
+        vo.setCreateTime(request.getCreateTime());
+        return vo;
     }
 
     /**

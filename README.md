@@ -85,9 +85,22 @@ npm run dev
 |---|---|---|
 | `admin` | `admin123` | ADMIN（可录入数据、审核申请） |
 | `chronicler` | `123456` | USER（可提交修改申请、收藏） |
+| `kuranta` | `123456` | USER |
+| `sarkaz_momo` | `123456` | USER |
 
-## 6. 文档
+## 6. 验证
+
+后端启动后执行冒烟测试（不依赖第三方库）：
+
+```bash
+python scripts/smoke_test.py
+```
+
+覆盖 21 项断言：公开查询与筛选、401/403 鉴权边界、提交修改申请、
+重复提交拦截、审核落库、版本快照、重复审核 409、乐观锁版本冲突 409。
+
+## 7. 文档
 
 - `docs/auth-design.md` — 鉴权方案取舍（JWT vs Session）
-- `docs/api.md` — 接口文档
+- `docs/api.md` — 核心接口文档
 - `docs/ai-usage-log.md` — AI 使用记录（作业要求）

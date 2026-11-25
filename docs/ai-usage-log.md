@@ -160,7 +160,75 @@ System.out.println(enc.matches(raw, hash));   // 必须为 true
 
 ---
 
-## 记录 5 | 2026-11-25 | 种子数据说明
+## 记录 5 | 2026-11-25 | 前端骨架与协同编辑交互
+
+### 1. 问题 / 需求描述
+
+需要 Vue3 + Vite + Element Plus 的前端骨架，重点是"藏品池筛选 + 详情抽屉 + 提交修改申请 + 审核页 diff"这条链路。
+
+### 2. 使用的 Prompt
+
+```
+用 Vue3 组合式 API + Element Plus 写前端结构，注意三点：
+1) axios 拦截器要统一拆 Result 外壳，401 要跳登录；
+2) 藏品卡片上用左侧 4px 色条表示稀有度，不要用整卡背景色；
+3) 审核页要把 before_json / after_json 逐字段对比渲染成红绿差异，
+   只展示真正变化的字段。
+给出目录结构与关键代码，不要写成一个巨型组件。
+```
+
+### 3. AI 给出的初始代码
+
+- `api/request.js` 拦截器 + `api/index.js` 按模块分组的接口函数；
+- `stores/user.js` 只存 token 与用户信息；
+- `components/EditRequestDialog.vue`（提交申请）、`components/RequestDetailDrawer.vue`（审核 diff）；
+- 页面：藏品池、事件、我的申请、审核、个人中心。
+
+### 4. 人工审查与修改
+
+| 问题 | 处理 |
+|---|---|
+| AI 在 axios 拦截器里直接 `import router`，会形成 `request → router → 页面 → api → request` 的循环依赖 | 改为在 401 分支内 `await import('@/router')` 动态引入 |
+| AI 把登录请求写进了 pinia store | 移到视图层，store 只保留状态与持久化，避免 `store → api → store` 循环 |
+| AI 在审核页把整条 JSON 原样 `pre` 输出 | 改为按字段名映射中文标签、只渲染差异项，答辩时更直观 |
+| AI 未处理"未登录用户点收藏" | 补 `ElMessage.warning('登录后才能收藏')` 的前置判断 |
+
+### 5. 落地文件
+
+`frontend/src/` 下共 14 个文件；`npm run build` 通过（1700 模块，8.77s）。
+
+---
+
+## 记录 6 | 2026-11-25 | 联调与冒烟测试
+
+### 1. 问题 / 需求描述
+
+功能写完不等于跑通，需要一套可重复执行、能贴进报告的联调证据。
+
+### 2. 使用的 Prompt
+
+```
+写一个不依赖第三方库的 Python 冒烟测试脚本，覆盖：
+公开查询、401/403 边界、提交申请、重复提交拦截、审核落库、
+版本快照、重复审核 409、乐观锁冲突 409。
+每步打印 PASS/FAIL，最后汇总。
+```
+
+### 3. 人工审查与修改
+
+| 问题 | 处理 |
+|---|---|
+| AI 的第一版把"超稀有藏品数"写死为 4，实际种子数据是 5 条 | 改为按真实数据校正断言 |
+| 中文关键词直接拼进 URL，`urllib` 报 `UnicodeEncodeError` | 补 `urllib.parse.quote` |
+| Windows 控制台中文乱码 | 脚本内 `sys.stdout.reconfigure(encoding='utf-8')` |
+
+### 4. 结果
+
+21 项断言全部通过，脚本落在 `scripts/smoke_test.py`。
+
+---
+
+## 记录 7 | 2026-11-25 | 种子数据说明
 
 `db/seed.sql` 中的事件名、藏品名与描述为**演示用占位文本**，由人工按游戏风格撰写，
 不是抓取的真实游戏文案。正式提交前需替换为真实数据并注明来源（PRTS 等公开 wiki）。

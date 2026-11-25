@@ -1,0 +1,168 @@
+# 核心接口文档
+
+- **Base URL**：`http://localhost:8080/api`
+- **统一返回结构**：
+
+```json
+{ "code": 200, "message": "操作成功", "data": {}, "timestamp": 1764072000000 }
+```
+
+`code` 约定：`200` 成功 / `400` 参数错误 / `401` 未登录 / `403` 无权限 / `404` 不存在 / `409` 并发冲突 / `500` 服务端异常。
+前端只按 `code` 判断业务结果，不依赖 HTTP 状态码。
+
+- **鉴权**：除标注「公开」的接口外，均需请求头 `Authorization: Bearer <token>`。
+- **角色**：`ADMIN` 可访问标 🛡 的接口，`USER` 仅可访问其余需登录接口。
+
+---
+
+## 1. 认证 `/auth`
+
+| 方法 | 路径 | 说明 | 权限 |
+|---|---|---|---|
+| POST | `/auth/register` | 注册 | 公开 |
+| POST | `/auth/login` | 登录，返回 JWT | 公开 |
+| GET | `/auth/me` | 当前登录用户 | 登录 |
+
+**POST /auth/login**
+
+```json
+// 请求
+{ "username": "admin", "password": "admin123" }
+
+// 响应 data
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9...",
+  "expiresIn": 720,
+  "user": { "id": 1, "username": "admin", "nickname": "档案室主任", "role": "ADMIN",
+            "title": "编年史学者", "contributionScore": 300 }
+}
+```
+
+---
+
+## 2. 主题 `/themes`
+
+| 方法 | 路径 | 说明 | 权限 |
+|---|---|---|---|
+| GET | `/themes` | 全部开放主题，按 sortOrder 升序 | 公开 |
+
+---
+
+## 3. 藏品 `/relics`
+
+| 方法 | 路径 | 说明 | 权限 |
+|---|---|---|---|
+| GET | `/relics` | 藏品池分页 + 筛选 | 公开 |
+| GET | `/relics/types` | 可选类型列表 | 公开 |
+| GET | `/relics/{id}` | 藏品详情（含相关事件） | 公开 |
+| POST | `/relics/{id}/favorite` | 收藏 / 取消收藏，返回最新状态 | 登录 |
+| POST | `/relics` | 新增藏品 | 🛡 ADMIN |
+| PUT | `/relics/{id}` | 修改藏品（乐观锁） | 🛡 ADMIN |
+| DELETE | `/relics/{id}` | 逻辑删除 | 🛡 ADMIN |
+
+**GET /relics 查询参数**
+
+| 参数 | 类型 | 说明 |
+|---|---|---|
+| `themeId` | long | 主题 |
+| `rarity` | int | 1 普通 / 2 稀有 / 3 超稀有 |
+| `relicType` | string | 职业 / 战术 / 结局 / 特殊 / 消耗品 |
+| `keyword` | string | 同时匹配名称、描述、效果 |
+| `onlyFavorite` | boolean | 仅看当前用户收藏（需登录） |
+| `page` / `size` | long | 默认 1 / 12，size 上限 100 |
+
+**PUT /relics/{id}**：请求体必须带 `version`（当前版本号）。版本不匹配返回 `409`，
+说明期间有他人修改，前端应提示"刷新后重试"。成功则 `version` 自动 +1。
+
+---
+
+## 4. 事件 `/events`
+
+| 方法 | 路径 | 说明 | 权限 |
+|---|---|---|---|
+| GET | `/events` | 事件分页 + 筛选 | 公开 |
+| GET | `/events/types` | 可选事件类型 | 公开 |
+| GET | `/events/{id}` | 详情：事件 + 选项 + 关联藏品 | 公开 |
+| POST | `/events` | 新增事件 | 🛡 ADMIN |
+| PUT | `/events/{id}` | 修改事件（乐观锁） | 🛡 ADMIN |
+| DELETE | `/events/{id}` | 逻辑删除 | 🛡 ADMIN |
+
+**GET /events 查询参数**：`themeId`、`eventType`、`floor`（返回该层可能出现的事件，
+即 `floorMin <= floor <= floorMax`）、`keyword`、`page`、`size`。
+
+**GET /events/{id} 响应 data（节选）**
+
+```json
+{
+  "id": 1, "name": "猩红剧团", "eventType": "不期而遇",
+  "floorMin": 1, "floorMax": 2, "version": 0,
+  "options": [
+    { "optionOrder": 1, "content": "买票入场", "resultText": "..." }
+  ],
+  "relics": [
+    { "relicId": 3, "name": "褪色的节目单", "rarity": 1, "rarityLabel": "普通",
+      "acquireType": "掉落", "probability": 100.00 }
+  ]
+}
+```
+
+---
+
+## 5. 修改申请 `/edit-requests`
+
+| 方法 | 路径 | 说明 | 权限 |
+|---|---|---|---|
+| POST | `/edit-requests` | 提交修改申请 | 登录 |
+| GET | `/edit-requests/mine` | 我的申请（可按 status 过滤） | 登录 |
+| GET | `/edit-requests/mine/stat` | 我的申请状态计数 | 登录 |
+| GET | `/edit-requests/pending` | 待审核列表 | 🛡 ADMIN |
+| POST | `/edit-requests/{id}/review` | 审核 | 🛡 ADMIN |
+| GET | `/edit-requests/revisions` | 某目标的历史版本 | 公开 |
+
+**POST /edit-requests**
+
+```json
+{
+  "targetType": "RELIC",       // RELIC / EVENT
+  "targetId": 7,               // CREATE 时省略
+  "action": "UPDATE",          // CREATE / UPDATE / DELETE
+  "after": { "name": "...", "description": "...", "effect": "..." },
+  "reason": "实机测试减伤为 12%"
+}
+```
+
+> `before` 快照由服务端现场读取生成，**不接受前端传入**——否则申请人可以伪造"原内容"
+> 来掩盖自己的改动。
+
+**POST /edit-requests/{id}/review**
+
+```json
+{ "approved": true, "comment": "已核对，采纳" }
+```
+
+审核通过时的服务端动作（同一事务）：
+1. 条件更新申请状态 `PENDING → APPROVED`，抢不到则返回 `409`（防两个管理员重复通过）；
+2. 把 `after` 合并到主表当前数据上并更新（带乐观锁）；
+3. 写入 `is_revision` 版本快照（版本号 = 该目标已有最大版本 + 1）；
+4. 申请人贡献分 +10，头衔按分数重算。
+
+驳回则只改状态、记录审核意见，贡献分 -2（不低于 0）。
+
+---
+
+## 6. 个人中心 `/profile`
+
+| 方法 | 路径 | 说明 | 权限 |
+|---|---|---|---|
+| GET | `/profile` | 我的资料 | 登录 |
+| PUT | `/profile` | 修改昵称 / 邮箱 / 简介 / 头像 | 登录 |
+
+---
+
+## 7. 错误示例
+
+```json
+{ "code": 409, "message": "该藏品已被他人修改，请刷新后重新编辑", "data": null }
+{ "code": 401, "message": "登录已失效，请重新登录", "data": null }
+{ "code": 403, "message": "该操作仅限管理员", "data": null }
+```

@@ -35,8 +35,13 @@ application-local.yaml
 # ---------- 本地 Maven 仓库（沙箱环境用工作区内仓库） ----------
 .m2repo/
 
+# ---------- 本地 npm 缓存与临时目录 ----------
+.npm-cache/
+.tmp/
+
 # ---------- 日志与临时文件 ----------
 logs/
 *.log
 _ref_*.txt
 _acl_recovery/
+_smoke_out.txt
