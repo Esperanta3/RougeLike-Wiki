@@ -24,19 +24,34 @@ public class IsRelic {
     /** 所属主题 */
     private Long themeId;
 
+    /** 藏品编号（各主题格式不同，如 001 / 1） */
+    private String code;
+
     private String name;
 
-    /** 藏品描述 */
+    /** 藏品描述（界园数据源暂无此列，允许为空） */
     private String description;
 
     /** 效果文本 */
     private String effect;
 
-    /** 稀有度：1-普通 2-稀有 3-超稀有 */
-    private Integer rarity;
+    /** 稀有度档位 t0-t3；数据源未标注时为空 */
+    private String rarity;
 
-    /** 类型：职业 / 战术 / 结局 / 特殊 / 消耗品 */
+    /** 藏品类目，如 多元奇物 / 斗争之物 / 巧用珍藏 */
     private String relicType;
+
+    /** 行商售价（黑流「价值」/ 界园「诡异行商价值」） */
+    private Integer price;
+
+    /** 易与价格（界园「易与价值」，多数未标注） */
+    private Integer tradePrice;
+
+    /** 失与得可否交换 1-可 0-不可 null-未标注 */
+    private Integer tradeable;
+
+    /** 备注栏原文 */
+    private String remark;
 
     /** 出处，如“事件·不期而遇”“诡意行商” */
     private String source;

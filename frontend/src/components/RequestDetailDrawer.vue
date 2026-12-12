@@ -60,13 +60,22 @@ const FIELD_LABELS = {
   effect: '效果',
   rarity: '稀有度',
   relicType: '类型',
+  code: '编号',
+  price: '行商价格',
+  tradePrice: '易与价格',
+  tradeable: '可否交换',
+  remark: '备注',
   source: '出处',
   eventType: '事件类型',
   floorMin: '层数下限',
-  floorMax: '层数上限'
+  floorMax: '层数上限',
+  repeatable: '能否重复',
+  coinType: '通宝类别'
 }
 
-const targetLabel = computed(() => (props.request?.targetType === 'RELIC' ? '藏品' : '事件'))
+const TARGET_LABELS = { RELIC: '藏品', EVENT: '事件', COIN: '通宝' }
+
+const targetLabel = computed(() => TARGET_LABELS[props.request?.targetType] || '数据')
 
 const actionLabel = computed(
   () => ({ CREATE: '新增', UPDATE: '修改', DELETE: '删除' })[props.request?.action] || props.request?.action

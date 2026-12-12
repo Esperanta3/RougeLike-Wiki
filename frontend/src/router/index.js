@@ -26,6 +26,12 @@ const routes = [
         meta: { title: '事件节点', icon: 'Compass' }
       },
       {
+        path: 'coins',
+        name: 'coins',
+        component: () => import('@/views/CoinPoolView.vue'),
+        meta: { title: '通宝', icon: 'Medal' }
+      },
+      {
         path: 'my-requests',
         name: 'myRequests',
         component: () => import('@/views/MyRequestsView.vue'),

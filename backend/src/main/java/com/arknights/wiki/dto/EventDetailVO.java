@@ -20,6 +20,8 @@ public class EventDetailVO {
     private String description;
     private Integer floorMin;
     private Integer floorMax;
+    /** 能否重复出现 1-能 0-否 null-未标注 */
+    private Integer repeatable;
     private String imageUrl;
     private Integer version;
     private LocalDateTime updateTime;

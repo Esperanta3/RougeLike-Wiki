@@ -19,6 +19,7 @@ public final class WikiDict {
 
     public static final String TARGET_RELIC = "RELIC";
     public static final String TARGET_EVENT = "EVENT";
+    public static final String TARGET_COIN = "COIN";
 
     public static final String ACTION_CREATE = "CREATE";
     public static final String ACTION_UPDATE = "UPDATE";
@@ -32,18 +33,16 @@ public final class WikiDict {
     }
 
     /**
-     * 稀有度中文名。
+     * 稀有度展示文本。
+     *
+     * <p>数据源里稀有度就是 t0-t3 这样的档位记号，含义不便猜测，
+     * 因此原样展示；缺失时统一显示「待补充」。</p>
      */
-    public static String rarityLabel(Integer rarity) {
-        if (rarity == null) {
-            return "未知";
+    public static String rarityLabel(String rarity) {
+        if (rarity == null || rarity.isBlank()) {
+            return "待补充";
         }
-        return switch (rarity) {
-            case 1 -> "普通";
-            case 2 -> "稀有";
-            case 3 -> "超稀有";
-            default -> "未知";
-        };
+        return rarity;
     }
 
     /**

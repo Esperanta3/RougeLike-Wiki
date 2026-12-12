@@ -35,6 +35,17 @@ export const eventApi = {
   remove: (id) => request.delete(`/events/${id}`)
 }
 
+/** 通宝（岁的界园志异） */
+export const coinApi = {
+  page: (params) => request.get('/coins', { params }),
+  detail: (id) => request.get(`/coins/${id}`),
+  types: () => request.get('/coins/types'),
+  // 管理员专用
+  create: (data) => request.post('/coins', data),
+  update: (id, data) => request.put(`/coins/${id}`, data),
+  remove: (id) => request.delete(`/coins/${id}`)
+}
+
 /** 修改申请 */
 export const editRequestApi = {
   submit: (data) => request.post('/edit-requests', data),

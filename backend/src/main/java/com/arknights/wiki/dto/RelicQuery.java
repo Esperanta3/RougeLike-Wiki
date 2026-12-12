@@ -11,10 +11,13 @@ public class RelicQuery {
     /** 主题，为空表示全部主题 */
     private Long themeId;
 
-    /** 稀有度 1/2/3 */
-    private Integer rarity;
+    /**
+     * 稀有度档位 t0-t3。
+     * 传 "NONE" 表示筛选「未标注」的那部分（界园藏品整列未标注）。
+     */
+    private String rarity;
 
-    /** 类型：职业/战术/结局/特殊/消耗品 */
+    /** 类型：多元奇物 / 斗争之物 / 巧用珍藏 …… */
     private String relicType;
 
     /** 关键词，同时匹配名称、描述、效果 */

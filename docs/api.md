@@ -65,11 +65,14 @@
 | 参数 | 类型 | 说明 |
 |---|---|---|
 | `themeId` | long | 主题 |
-| `rarity` | int | 1 普通 / 2 稀有 / 3 超稀有 |
-| `relicType` | string | 职业 / 战术 / 结局 / 特殊 / 消耗品 |
+| `rarity` | string | 稀有度档位 `t0`–`t3`；传 `NONE` 表示筛选「未标注」 |
+| `relicType` | string | 多元奇物 / 斗争之物 / 巧用珍藏 …… |
 | `keyword` | string | 同时匹配名称、描述、效果 |
 | `onlyFavorite` | boolean | 仅看当前用户收藏（需登录） |
 | `page` / `size` | long | 默认 1 / 12，size 上限 100 |
+
+**藏品返回字段补充**：`code`（编号）、`price`（行商价格）、`tradePrice`（易与价格）、
+`tradeable`（1 可交换 / 0 不可 / null 未标注）、`remark`、`rarityLabel`（缺失时返回「待补充」）。
 
 **PUT /relics/{id}**：请求体必须带 `version`（当前版本号）。版本不匹配返回 `409`，
 说明期间有他人修改，前端应提示"刷新后重试"。成功则 `version` 自动 +1。
@@ -108,7 +111,25 @@
 
 ---
 
-## 5. 修改申请 `/edit-requests`
+## 5. 通宝 `/coins`（岁的界园志异）
+
+| 方法 | 路径 | 说明 | 权限 |
+|---|---|---|---|
+| GET | `/coins` | 通宝分页 + 筛选 | 公开 |
+| GET | `/coins/types` | 类别列表（花 / 厉 / 衡） | 公开 |
+| GET | `/coins/{id}` | 通宝详情 | 公开 |
+| POST | `/coins` | 新增通宝 | 🛡 ADMIN |
+| PUT | `/coins/{id}` | 修改通宝（乐观锁） | 🛡 ADMIN |
+| DELETE | `/coins/{id}` | 逻辑删除 | 🛡 ADMIN |
+
+查询参数：`themeId`、`coinType`（花/厉/衡）、`rarity`（t0–t3 或 NONE）、`keyword`、`page`、`size`。
+
+> 通宝与藏品是**并列**的两类图鉴条目，都挂在主题下，彼此之间没有外键；
+> 分开建表的原因见 `db/schema.sql` 中 `is_coin` 的注释。
+
+---
+
+## 6. 修改申请 `/edit-requests`
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
@@ -150,7 +171,7 @@
 
 ---
 
-## 6. 个人中心 `/profile`
+## 7. 个人中心 `/profile`
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
@@ -159,7 +180,7 @@
 
 ---
 
-## 7. 错误示例
+## 8. 错误示例
 
 ```json
 { "code": 409, "message": "该藏品已被他人修改，请刷新后重新编辑", "data": null }

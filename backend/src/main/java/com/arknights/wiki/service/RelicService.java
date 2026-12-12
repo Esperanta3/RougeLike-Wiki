@@ -56,8 +56,13 @@ public class RelicService {
         if (query.getThemeId() != null) {
             wrapper.eq(IsRelic::getThemeId, query.getThemeId());
         }
-        if (query.getRarity() != null) {
-            wrapper.eq(IsRelic::getRarity, query.getRarity());
+        if (StringUtils.hasText(query.getRarity())) {
+            // NONE 是「筛选未标注」的约定值：界园藏品整列没有稀有度
+            if ("NONE".equalsIgnoreCase(query.getRarity())) {
+                wrapper.isNull(IsRelic::getRarity);
+            } else {
+                wrapper.eq(IsRelic::getRarity, query.getRarity());
+            }
         }
         if (StringUtils.hasText(query.getRelicType())) {
             wrapper.eq(IsRelic::getRelicType, query.getRelicType());
@@ -209,8 +214,9 @@ public class RelicService {
         if (relic.getThemeId() == null) {
             throw new BizException("必须指定所属主题");
         }
-        if (relic.getRarity() == null || relic.getRarity() < 1 || relic.getRarity() > 3) {
-            throw new BizException("稀有度只能是 1/2/3");
+        // 稀有度允许为空（数据源未标注），有值时必须是 t0-t3
+        if (StringUtils.hasText(relic.getRarity()) && !relic.getRarity().matches("^t[0-9]$")) {
+            throw new BizException("稀有度只能是 t0-t3，或留空表示未标注");
         }
     }
 
@@ -232,12 +238,17 @@ public class RelicService {
         vo.setId(relic.getId());
         vo.setThemeId(relic.getThemeId());
         vo.setThemeName(themeNames.get(relic.getThemeId()));
+        vo.setCode(relic.getCode());
         vo.setName(relic.getName());
         vo.setDescription(relic.getDescription());
         vo.setEffect(relic.getEffect());
         vo.setRarity(relic.getRarity());
         vo.setRarityLabel(WikiDict.rarityLabel(relic.getRarity()));
         vo.setRelicType(relic.getRelicType());
+        vo.setPrice(relic.getPrice());
+        vo.setTradePrice(relic.getTradePrice());
+        vo.setTradeable(relic.getTradeable());
+        vo.setRemark(relic.getRemark());
         vo.setSource(relic.getSource());
         vo.setIconUrl(relic.getIconUrl());
         vo.setVersion(relic.getVersion());

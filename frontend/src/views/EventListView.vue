@@ -43,7 +43,7 @@
             <el-tag size="small" effect="plain">{{ event.themeName }}</el-tag>
             <el-tag size="small" effect="plain" type="success">{{ event.eventType }}</el-tag>
             <el-tag size="small" effect="plain" type="info">
-              第 {{ event.floorMin }}-{{ event.floorMax }} 层
+              区域 {{ floorLabel(event.floorMin, event.floorMax) }}
             </el-tag>
           </div>
         </div>
@@ -73,7 +73,10 @@
           <el-tag size="small" effect="plain">{{ detail.themeName }}</el-tag>
           <el-tag size="small" effect="plain" type="success">{{ detail.eventType }}</el-tag>
           <el-tag size="small" effect="plain" type="info">
-            第 {{ detail.floorMin }}-{{ detail.floorMax }} 层
+            区域 {{ floorLabel(detail.floorMin, detail.floorMax) }}
+          </el-tag>
+          <el-tag size="small" effect="plain" :type="detail.repeatable === 1 ? 'warning' : 'info'">
+            {{ repeatLabel(detail.repeatable) }}
           </el-tag>
           <span class="muted">v{{ detail.version }}</span>
         </div>
@@ -167,6 +170,25 @@ import { useUserStore } from '@/stores/user'
 import EditRequestDialog from '@/components/EditRequestDialog.vue'
 
 const userStore = useUserStore()
+
+// 数据源里的「出现层数」写作「区域III至区域V」，这里换算成罗马数字展示
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
+
+function floorLabel(min, max) {
+  const start = ROMAN[min] || min
+  const end = ROMAN[max] || max
+  return start === end ? String(start) : `${start}–${end}`
+}
+
+function repeatLabel(value) {
+  if (value === 1) {
+    return '可重复出现'
+  }
+  if (value === 0) {
+    return '不可重复'
+  }
+  return '重复情况待补充'
+}
 
 const themes = ref([])
 const types = ref([])

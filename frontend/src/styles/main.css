@@ -6,10 +6,12 @@
   --wiki-text: #1f2329;
   --wiki-text-muted: #8a8f99;
 
-  /* 稀有度配色：普通 / 稀有 / 超稀有 */
-  --rarity-1: #9aa0a6;
-  --rarity-2: #3f8cff;
-  --rarity-3: #e8a33d;
+  /* 稀有度档位配色：仅用于区分 t0-t3，不代表强弱排序（数据源未标注含义） */
+  --rarity-t0: #c9a227;
+  --rarity-t1: #8f6ed5;
+  --rarity-t2: #4a8fd6;
+  --rarity-t3: #5f9e6e;
+  --rarity-none: #b9bec7;
 }
 
 * {
@@ -177,16 +179,13 @@ body {
   top: 0;
   bottom: 0;
   width: 4px;
-  background: var(--rarity-1);
+  background: var(--rarity-none);
 }
 
-.relic-card.rarity-2::before {
-  background: var(--rarity-2);
-}
-
-.relic-card.rarity-3::before {
-  background: var(--rarity-3);
-}
+.relic-card.rarity-t0::before { background: var(--rarity-t0); }
+.relic-card.rarity-t1::before { background: var(--rarity-t1); }
+.relic-card.rarity-t2::before { background: var(--rarity-t2); }
+.relic-card.rarity-t3::before { background: var(--rarity-t3); }
 
 .relic-card-head {
   display: flex;
@@ -228,19 +227,46 @@ body {
   white-space: nowrap;
 }
 
-.rarity-1 {
-  color: #6b7078;
-  background: #f0f1f3;
+.rarity-t0 {
+  color: #8a6d13;
+  background: #fbf3d7;
 }
 
-.rarity-2 {
+.rarity-t1 {
+  color: #6a4fb0;
+  background: #f0eafb;
+}
+
+.rarity-t2 {
   color: #2b6fd4;
   background: #e8f1ff;
 }
 
-.rarity-3 {
-  color: #a86f14;
-  background: #fdf3e2;
+.rarity-t3 {
+  color: #3f7a4e;
+  background: #e9f5ec;
+}
+
+.rarity-none {
+  color: #8a8f99;
+  background: #f0f1f3;
+}
+
+/* 数据源缺失的字段统一用这个样式，前端显示「待补充」 */
+.placeholder {
+  color: #b9bec7;
+  font-style: italic;
+}
+
+.coin-type-tag {
+  display: inline-block;
+  min-width: 20px;
+  text-align: center;
+  font-size: 12px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  color: #6a4fb0;
+  background: #f0eafb;
 }
 
 .favorite-btn {

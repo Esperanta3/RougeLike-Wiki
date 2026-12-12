@@ -75,11 +75,16 @@ CREATE TABLE is_theme (
 CREATE TABLE is_relic (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
   theme_id    BIGINT UNSIGNED NOT NULL                COMMENT '所属主题 is_theme.id',
+  code        VARCHAR(16)     DEFAULT NULL            COMMENT '藏品编号（各主题格式不同，如 001 / 1）',
   name        VARCHAR(64)     NOT NULL                COMMENT '藏品名称',
-  description TEXT                                    COMMENT '藏品描述',
+  description TEXT                                    COMMENT '藏品描述（界园数据源暂无此列，允许为空）',
   effect      TEXT                                    COMMENT '效果文本',
-  rarity      TINYINT         NOT NULL DEFAULT 1      COMMENT '稀有度 1-普通 2-稀有 3-超稀有',
-  relic_type  VARCHAR(32)     NOT NULL DEFAULT '战术' COMMENT '类型 职业/战术/结局/特殊/消耗品',
+  rarity      VARCHAR(8)      DEFAULT NULL            COMMENT '稀有度档位 t0-t3；数据源未标注时为空',
+  relic_type  VARCHAR(32)     NOT NULL DEFAULT '战术' COMMENT '藏品类目，如 多元奇物 / 斗争之物 / 巧用珍藏',
+  price       INT             DEFAULT NULL            COMMENT '行商售价（黑流「价值」/ 界园「诡异行商价值」）',
+  trade_price INT             DEFAULT NULL            COMMENT '易与价格（界园「易与价值」，多数未标注）',
+  tradeable   TINYINT         DEFAULT NULL            COMMENT '失与得可否交换 1-可 0-不可 NULL-未标注',
+  remark      VARCHAR(255)    DEFAULT NULL            COMMENT '备注栏原文',
   source      VARCHAR(64)     DEFAULT NULL            COMMENT '出处（商店/事件/关卡/初始）',
   icon_url    VARCHAR(255)    DEFAULT NULL            COMMENT '图标',
   status      TINYINT         NOT NULL DEFAULT 1      COMMENT '1-已发布 0-草稿',
@@ -91,11 +96,41 @@ CREATE TABLE is_relic (
   deleted     TINYINT         NOT NULL DEFAULT 0      COMMENT '逻辑删除',
   PRIMARY KEY (id),
   UNIQUE KEY uk_theme_name (theme_id, name),
-  KEY idx_rarity (rarity),
-  KEY idx_type (relic_type),
+  UNIQUE KEY uk_theme_code (theme_id, code),
+  KEY idx_rarity (theme_id, rarity),
+  KEY idx_type (theme_id, relic_type),
   KEY idx_name (name),
   CONSTRAINT fk_relic_theme FOREIGN KEY (theme_id) REFERENCES is_theme (id)
 ) ENGINE = InnoDB COMMENT = '藏品表';
+
+/* -----------------------------------------------------------------------------
+ * 4.1 is_coin  通宝表（岁的界园志异独有）
+ *
+ * 与 is_relic 并列挂在主题下，而不是合并成一张表：
+ *   两边的「类型」语义不同——藏品的类型是品目（多元奇物/斗争之物），
+ *   通宝的类型是五行属性（花/厉/衡/历）。合并会让同名列承载两种含义。
+ * -------------------------------------------------------------------------- */
+CREATE TABLE is_coin (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  theme_id    BIGINT UNSIGNED NOT NULL                COMMENT '所属主题 is_theme.id',
+  coin_type   VARCHAR(8)      NOT NULL DEFAULT '花'   COMMENT '通宝类别 花/厉/衡/历',
+  name        VARCHAR(64)     NOT NULL                COMMENT '通宝名称（不含类别前缀）',
+  rarity      VARCHAR(8)      DEFAULT NULL            COMMENT '稀有度档位 t0-t3',
+  description TEXT                                    COMMENT '描述',
+  effect      TEXT                                    COMMENT '效果（投出时 / 加入钱盒时 / 失去时）',
+  status      TINYINT         NOT NULL DEFAULT 1      COMMENT '1-已发布 0-草稿',
+  version     INT             NOT NULL DEFAULT 0      COMMENT '乐观锁版本号',
+  create_by   BIGINT UNSIGNED DEFAULT NULL,
+  update_by   BIGINT UNSIGNED DEFAULT NULL,
+  create_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted     TINYINT         NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_theme_name (theme_id, name),
+  KEY idx_type (theme_id, coin_type),
+  KEY idx_rarity (theme_id, rarity),
+  CONSTRAINT fk_coin_theme FOREIGN KEY (theme_id) REFERENCES is_theme (id)
+) ENGINE = InnoDB COMMENT = '通宝表（与 is_relic 并列）';
 
 /* -----------------------------------------------------------------------------
  * 5. is_event  事件节点表
@@ -106,8 +141,9 @@ CREATE TABLE is_event (
   name        VARCHAR(64)     NOT NULL                COMMENT '事件名称',
   event_type  VARCHAR(32)     NOT NULL DEFAULT '不期而遇' COMMENT '作战/不期而遇/安全屋/诡意行商/命运所指',
   description TEXT                                    COMMENT '剧情描述',
-  floor_min   TINYINT         NOT NULL DEFAULT 1      COMMENT '出现层数-下限',
+  floor_min   TINYINT         NOT NULL DEFAULT 1      COMMENT '出现层数-下限（界面显示为「区域 I-VI」）',
   floor_max   TINYINT         NOT NULL DEFAULT 1      COMMENT '出现层数-上限',
+  repeatable  TINYINT         DEFAULT NULL            COMMENT '能否重复出现 1-能 0-否 NULL-未标注',
   image_url   VARCHAR(255)    DEFAULT NULL            COMMENT '事件插图',
   status      TINYINT         NOT NULL DEFAULT 1      COMMENT '1-已发布 0-草稿',
   version     INT             NOT NULL DEFAULT 0      COMMENT '乐观锁版本号',

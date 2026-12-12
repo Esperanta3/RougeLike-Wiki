@@ -26,8 +26,13 @@
 ```
 Rougelike_wiki/
 ├── db/
-│   ├── schema.sql          # 建表脚本（12 张表）
-│   └── seed.sql            # 初始化数据
+│   ├── schema.sql          # 建表脚本（13 张表）
+│   ├── seed.sql            # 基础数据：主题 / 账号 / 字典
+│   ├── real_data.sql       # 业务数据（脚本生成，勿手改）
+│   └── source/             # 两份原始数据表（xlsx）
+├── scripts/
+│   ├── import_xlsx.py      # xlsx → real_data.sql
+│   └── smoke_test.py       # 30 项接口冒烟测试
 ├── backend/                # Spring Boot 后端
 │   └── src/main/java/com/arknights/wiki/
 │       ├── common/         # 统一返回、异常、分页
@@ -49,8 +54,19 @@ Rougelike_wiki/
 
 ```bash
 mysql -u root -p < db/schema.sql
-mysql -u root -p < db/seed.sql
+mysql -u root -p < db/seed.sql       # 主题、账号、字典
+mysql -u root -p < db/real_data.sql  # 真实业务数据（脚本生成）
 ```
+
+`db/source/` 下是两份原始数据表，`db/real_data.sql` 由它们转换而来：
+
+```bash
+python scripts/import_xlsx.py        # 读取 db/source/*.xlsx，重新生成 real_data.sql
+```
+
+> 转换规则：源表里的「待补充」「null」「-」一律转成 `NULL`，不写入数据库；
+> 界面统一渲染成灰色的「待补充」。事件表的合并单元格会向下填充，
+> 「区域III至区域V」会解析成 floor_min / floor_max。
 
 首次运行前请先创建业务账号（避免应用直接用 root），把 `<你的密码>` 换成自己的：
 

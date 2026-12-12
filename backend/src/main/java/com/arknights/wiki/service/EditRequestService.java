@@ -6,12 +6,14 @@ import com.arknights.wiki.common.WikiDict;
 import com.arknights.wiki.dto.EditRequestSubmit;
 import com.arknights.wiki.dto.EditRequestVO;
 import com.arknights.wiki.dto.ReviewRequest;
+import com.arknights.wiki.entity.IsCoin;
 import com.arknights.wiki.entity.IsEditRequest;
 import com.arknights.wiki.entity.IsEvent;
 import com.arknights.wiki.entity.IsRelic;
 import com.arknights.wiki.entity.IsRevision;
 import com.arknights.wiki.entity.SysUser;
 import com.arknights.wiki.entity.UserProfile;
+import com.arknights.wiki.mapper.IsCoinMapper;
 import com.arknights.wiki.mapper.IsEditRequestMapper;
 import com.arknights.wiki.mapper.IsEventMapper;
 import com.arknights.wiki.mapper.IsRelicMapper;
@@ -49,13 +51,15 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class EditRequestService {
 
-    private static final Set<String> TARGET_TYPES = Set.of(WikiDict.TARGET_RELIC, WikiDict.TARGET_EVENT);
+    private static final Set<String> TARGET_TYPES =
+            Set.of(WikiDict.TARGET_RELIC, WikiDict.TARGET_EVENT, WikiDict.TARGET_COIN);
     private static final Set<String> ACTIONS =
             Set.of(WikiDict.ACTION_CREATE, WikiDict.ACTION_UPDATE, WikiDict.ACTION_DELETE);
 
     private final IsEditRequestMapper requestMapper;
     private final IsRelicMapper relicMapper;
     private final IsEventMapper eventMapper;
+    private final IsCoinMapper coinMapper;
     private final IsRevisionMapper revisionMapper;
     private final SysUserMapper userMapper;
     private final UserProfileMapper profileMapper;
@@ -88,21 +92,9 @@ public class EditRequestService {
                 throw new BizException("修改已有数据时必须指定 targetId");
             }
             // before 由服务端现场读取，前端无法伪造
-            if (WikiDict.TARGET_RELIC.equals(targetType)) {
-                IsRelic current = relicMapper.selectById(targetId);
-                if (current == null) {
-                    throw BizException.notFound("要修改的藏品不存在");
-                }
-                beforeJson = writeJson(current);
-                targetName = current.getName();
-            } else {
-                IsEvent current = eventMapper.selectById(targetId);
-                if (current == null) {
-                    throw BizException.notFound("要修改的事件不存在");
-                }
-                beforeJson = writeJson(current);
-                targetName = current.getName();
-            }
+            TargetSnapshot snapshot = loadTarget(targetType, targetId);
+            beforeJson = snapshot.json();
+            targetName = snapshot.name();
         }
 
         // 同一用户对同一目标的重复待审申请直接拦掉，避免刷单
@@ -216,11 +208,12 @@ public class EditRequestService {
      * 把审核通过的申请真正写入主表。
      */
     private void applyRequest(IsEditRequest request) {
-        boolean isRelic = WikiDict.TARGET_RELIC.equals(request.getTargetType());
+        String targetType = request.getTargetType();
         String action = request.getAction();
 
         if (WikiDict.ACTION_CREATE.equals(action)) {
-            if (isRelic) {
+            Long newId;
+            if (WikiDict.TARGET_RELIC.equals(targetType)) {
                 IsRelic relic = readJson(request.getAfterJson(), IsRelic.class);
                 relic.setId(null);
                 relic.setVersion(0);
@@ -228,8 +221,18 @@ public class EditRequestService {
                 relic.setCreateBy(request.getUserId());
                 relic.setUpdateBy(request.getUserId());
                 relicMapper.insert(relic);
-                request.setTargetId(relic.getId());
+                newId = relic.getId();
                 request.setTargetName(relic.getName());
+            } else if (WikiDict.TARGET_COIN.equals(targetType)) {
+                IsCoin coin = readJson(request.getAfterJson(), IsCoin.class);
+                coin.setId(null);
+                coin.setVersion(0);
+                coin.setStatus(1);
+                coin.setCreateBy(request.getUserId());
+                coin.setUpdateBy(request.getUserId());
+                coinMapper.insert(coin);
+                newId = coin.getId();
+                request.setTargetName(coin.getName());
             } else {
                 IsEvent event = readJson(request.getAfterJson(), IsEvent.class);
                 event.setId(null);
@@ -238,21 +241,24 @@ public class EditRequestService {
                 event.setCreateBy(request.getUserId());
                 event.setUpdateBy(request.getUserId());
                 eventMapper.insert(event);
-                request.setTargetId(event.getId());
+                newId = event.getId();
                 request.setTargetName(event.getName());
             }
             // 回填 targetId，便于后续按目标查历史
+            request.setTargetId(newId);
             IsEditRequest patch = new IsEditRequest();
             patch.setId(request.getId());
-            patch.setTargetId(request.getTargetId());
+            patch.setTargetId(newId);
             patch.setTargetName(request.getTargetName());
             requestMapper.updateById(patch);
             return;
         }
 
         if (WikiDict.ACTION_DELETE.equals(action)) {
-            if (isRelic) {
+            if (WikiDict.TARGET_RELIC.equals(targetType)) {
                 relicMapper.deleteById(request.getTargetId());
+            } else if (WikiDict.TARGET_COIN.equals(targetType)) {
+                coinMapper.deleteById(request.getTargetId());
             } else {
                 eventMapper.deleteById(request.getTargetId());
             }
@@ -263,7 +269,7 @@ public class EditRequestService {
         // 这样别人先改过的字段不会被这次提交悄悄覆盖回去。
         Map<String, Object> patch = readJson(request.getAfterJson(), new TypeReference<Map<String, Object>>() {
         });
-        if (isRelic) {
+        if (WikiDict.TARGET_RELIC.equals(targetType)) {
             IsRelic current = relicMapper.selectById(request.getTargetId());
             if (current == null) {
                 throw BizException.notFound("藏品已被删除，申请无法落库");
@@ -273,6 +279,17 @@ public class EditRequestService {
             int rows = relicMapper.updateById(merged);
             if (rows == 0) {
                 throw BizException.conflict("藏品已被他人修改，本条申请需重新提交");
+            }
+        } else if (WikiDict.TARGET_COIN.equals(targetType)) {
+            IsCoin current = coinMapper.selectById(request.getTargetId());
+            if (current == null) {
+                throw BizException.notFound("通宝已被删除，申请无法落库");
+            }
+            IsCoin merged = merge(current, patch, IsCoin.class);
+            merged.setUpdateBy(request.getUserId());
+            int rows = coinMapper.updateById(merged);
+            if (rows == 0) {
+                throw BizException.conflict("通宝已被他人修改，本条申请需重新提交");
             }
         } else {
             IsEvent current = eventMapper.selectById(request.getTargetId());
@@ -286,6 +303,35 @@ public class EditRequestService {
                 throw BizException.conflict("事件已被他人修改，本条申请需重新提交");
             }
         }
+    }
+
+    /**
+     * 读取目标当前快照。before 一律由服务端生成，不接受前端传入。
+     */
+    private TargetSnapshot loadTarget(String targetType, Long targetId) {
+        if (WikiDict.TARGET_RELIC.equals(targetType)) {
+            IsRelic relic = relicMapper.selectById(targetId);
+            if (relic == null) {
+                throw BizException.notFound("要修改的藏品不存在");
+            }
+            return new TargetSnapshot(relic.getName(), writeJson(relic));
+        }
+        if (WikiDict.TARGET_COIN.equals(targetType)) {
+            IsCoin coin = coinMapper.selectById(targetId);
+            if (coin == null) {
+                throw BizException.notFound("要修改的通宝不存在");
+            }
+            return new TargetSnapshot(coin.getName(), writeJson(coin));
+        }
+        IsEvent event = eventMapper.selectById(targetId);
+        if (event == null) {
+            throw BizException.notFound("要修改的事件不存在");
+        }
+        return new TargetSnapshot(event.getName(), writeJson(event));
+    }
+
+    /** 目标当前快照：名称 + 完整 JSON。 */
+    private record TargetSnapshot(String name, String json) {
     }
 
     /**
@@ -309,6 +355,8 @@ public class EditRequestService {
             snapshot = request.getBeforeJson();
         } else if (WikiDict.TARGET_RELIC.equals(targetType)) {
             snapshot = writeJson(relicMapper.selectById(targetId));
+        } else if (WikiDict.TARGET_COIN.equals(targetType)) {
+            snapshot = writeJson(coinMapper.selectById(targetId));
         } else {
             snapshot = writeJson(eventMapper.selectById(targetId));
         }

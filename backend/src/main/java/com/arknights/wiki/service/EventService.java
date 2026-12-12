@@ -189,6 +189,7 @@ public class EventService {
         vo.setDescription(event.getDescription());
         vo.setFloorMin(event.getFloorMin());
         vo.setFloorMax(event.getFloorMax());
+        vo.setRepeatable(event.getRepeatable());
         vo.setImageUrl(event.getImageUrl());
         vo.setVersion(event.getVersion());
         vo.setUpdateTime(event.getUpdateTime());

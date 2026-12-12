@@ -10,7 +10,8 @@ public class RelatedRelicVO {
 
     private Long relicId;
     private String name;
-    private Integer rarity;
+    /** 稀有度档位 t0-t3，可能为空 */
+    private String rarity;
     private String rarityLabel;
     private String relicType;
     /** DROP / BUY / REWARD */

@@ -38,6 +38,9 @@ public class IsEvent {
     /** 出现层数上限，与下限相同表示固定层 */
     private Integer floorMax;
 
+    /** 能否重复出现 1-能 0-否 null-未标注 */
+    private Integer repeatable;
+
     private String imageUrl;
 
     /** 1-已发布 0-草稿 */

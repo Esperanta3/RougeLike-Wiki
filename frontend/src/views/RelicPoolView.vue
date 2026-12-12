@@ -2,7 +2,7 @@
   <div>
     <h2 class="wiki-page-title">藏品池</h2>
     <p class="wiki-page-desc">
-      按主题、稀有度、类型与效果关键词筛选全部藏品；点开卡片可看到它出现在哪些事件里。
+      按主题、稀有度、类型与效果关键词筛选全部藏品；点开卡片可看到描述、效果、价格与相关事件。
     </p>
 
     <!-- 筛选栏 -->
@@ -13,9 +13,8 @@
         </el-select>
 
         <el-select v-model="query.rarity" placeholder="全部稀有度" clearable @change="reload">
-          <el-option label="普通" :value="1" />
-          <el-option label="稀有" :value="2" />
-          <el-option label="超稀有" :value="3" />
+          <el-option v-for="level in ['t0', 't1', 't2', 't3']" :key="level" :label="level" :value="level" />
+          <el-option label="未标注" value="NONE" />
         </el-select>
 
         <el-select v-model="query.relicType" placeholder="全部类型" clearable @change="reload">
@@ -49,21 +48,25 @@
         v-for="relic in list"
         :key="relic.id"
         class="relic-card"
-        :class="`rarity-${relic.rarity}`"
+        :class="`rarity-${relic.rarity || 'none'}`"
         @click="openDetail(relic)"
       >
         <div class="relic-card-head">
           <span class="relic-card-name">{{ relic.name }}</span>
-          <span class="rarity-tag" :class="`rarity-${relic.rarity}`">{{ relic.rarityLabel }}</span>
+          <span class="rarity-tag" :class="`rarity-${relic.rarity || 'none'}`">{{ relic.rarityLabel }}</span>
         </div>
 
         <div class="relic-card-meta">
+          <span v-if="relic.code">#{{ relic.code }}</span>
           <span>{{ relic.themeName }}</span>
           <span>·</span>
           <span>{{ relic.relicType }}</span>
         </div>
 
-        <div class="relic-card-effect">{{ relic.effect || relic.description }}</div>
+        <div class="relic-card-effect">
+          <template v-if="relic.effect">{{ relic.effect }}</template>
+          <span v-else class="placeholder">效果待补充</span>
+        </div>
 
         <el-icon
           class="favorite-btn"
@@ -93,23 +96,36 @@
     </div>
 
     <!-- 详情抽屉 -->
-    <el-drawer v-model="detailVisible" :title="detail?.name" size="480px">
+    <el-drawer v-model="detailVisible" :title="detail?.name" size="500px">
       <template v-if="detail">
-        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px">
-          <span class="rarity-tag" :class="`rarity-${detail.rarity}`">{{ detail.rarityLabel }}</span>
+        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap">
+          <span class="rarity-tag" :class="`rarity-${detail.rarity || 'none'}`">{{ detail.rarityLabel }}</span>
           <el-tag size="small" effect="plain">{{ detail.themeName }}</el-tag>
           <el-tag size="small" effect="plain" type="info">{{ detail.relicType }}</el-tag>
+          <span v-if="detail.code" class="muted">编号 {{ detail.code }}</span>
           <span class="muted">v{{ detail.version }}</span>
         </div>
 
-        <p class="detail-section-title">藏品描述</p>
-        <div class="detail-text">{{ detail.description || '暂无描述' }}</div>
+        <p class="detail-section-title">描述</p>
+        <div v-if="detail.description" class="detail-text">{{ detail.description }}</div>
+        <div v-else class="detail-text placeholder">待补充</div>
 
         <p class="detail-section-title">效果</p>
-        <div class="detail-text">{{ detail.effect || '暂无效果说明' }}</div>
+        <div v-if="detail.effect" class="detail-text">{{ detail.effect }}</div>
+        <div v-else class="detail-text placeholder">待补充</div>
 
-        <p class="detail-section-title">出处</p>
-        <div class="detail-text">{{ detail.source || '未知' }}</div>
+        <p class="detail-section-title">价格与交换</p>
+        <div class="detail-text">
+          <div>行商价格：<strong>{{ detail.price ?? '—' }}</strong></div>
+          <div>易与价格：<strong>{{ detail.tradePrice ?? '—' }}</strong></div>
+          <div>
+            失与得交换：
+            <strong v-if="detail.tradeable === 1">可交换</strong>
+            <strong v-else-if="detail.tradeable === 0">不可交换</strong>
+            <span v-else class="placeholder">待补充</span>
+          </div>
+          <div v-if="detail.remark" style="margin-top: 6px">备注：{{ detail.remark }}</div>
+        </div>
 
         <template v-if="detail.relatedEvents?.length">
           <p class="detail-section-title">出现在这些事件中</p>
@@ -121,7 +137,7 @@
           </div>
         </template>
 
-        <div style="margin-top: 24px; display: flex; gap: 10px">
+        <div style="margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap">
           <el-button :type="detail.favorite ? 'warning' : 'default'" @click="toggleFavorite(detail)">
             {{ detail.favorite ? '取消收藏' : '收藏' }}
           </el-button>
@@ -142,8 +158,8 @@
     />
 
     <!-- 管理员直接录入 / 编辑 -->
-    <el-dialog v-model="adminFormVisible" :title="adminForm.id ? '编辑藏品' : '录入藏品'" width="560px">
-      <el-form :model="adminForm" label-width="82px">
+    <el-dialog v-model="adminFormVisible" :title="adminForm.id ? '编辑藏品' : '录入藏品'" width="600px">
+      <el-form :model="adminForm" label-width="90px">
         <el-form-item label="所属主题" required>
           <el-select v-model="adminForm.themeId" placeholder="请选择主题" style="width: 100%">
             <el-option v-for="theme in themes" :key="theme.id" :label="theme.name" :value="theme.id" />
@@ -152,16 +168,17 @@
         <el-form-item label="名称" required>
           <el-input v-model="adminForm.name" maxlength="64" show-word-limit />
         </el-form-item>
-        <el-form-item label="稀有度" required>
-          <el-radio-group v-model="adminForm.rarity">
-            <el-radio :value="1">普通</el-radio>
-            <el-radio :value="2">稀有</el-radio>
-            <el-radio :value="3">超稀有</el-radio>
-          </el-radio-group>
+        <el-form-item label="编号">
+          <el-input v-model="adminForm.code" placeholder="如 001 或 1" />
+        </el-form-item>
+        <el-form-item label="稀有度">
+          <el-select v-model="adminForm.rarity" clearable placeholder="未标注" style="width: 100%">
+            <el-option v-for="level in ['t0', 't1', 't2', 't3']" :key="level" :label="level" :value="level" />
+          </el-select>
         </el-form-item>
         <el-form-item label="类型">
-          <el-select v-model="adminForm.relicType" style="width: 100%">
-            <el-option v-for="type in ['职业', '战术', '结局', '特殊', '消耗品']" :key="type" :label="type" :value="type" />
+          <el-select v-model="adminForm.relicType" style="width: 100%" filterable allow-create default-first-option>
+            <el-option v-for="type in typeOptions" :key="type" :label="type" :value="type" />
           </el-select>
         </el-form-item>
         <el-form-item label="描述">
@@ -170,8 +187,21 @@
         <el-form-item label="效果">
           <el-input v-model="adminForm.effect" type="textarea" :rows="2" />
         </el-form-item>
-        <el-form-item label="出处">
-          <el-input v-model="adminForm.source" />
+        <el-form-item label="行商价格">
+          <el-input-number v-model="adminForm.price" :min="0" :max="999" controls-position="right" />
+        </el-form-item>
+        <el-form-item label="易与价格">
+          <el-input-number v-model="adminForm.tradePrice" :min="0" :max="999" controls-position="right" />
+        </el-form-item>
+        <el-form-item label="可否交换">
+          <el-radio-group v-model="adminForm.tradeable">
+            <el-radio :value="1">可交换</el-radio>
+            <el-radio :value="0">不可交换</el-radio>
+            <el-radio :value="null">未标注</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="备注">
+          <el-input v-model="adminForm.remark" maxlength="255" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -183,7 +213,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Search, Plus, Star, StarFilled } from '@element-plus/icons-vue'
 import { relicApi, themeApi } from '@/api'
@@ -218,13 +248,19 @@ const adminForm = reactive({
   id: null,
   version: null,
   themeId: null,
+  code: '',
   name: '',
-  rarity: 1,
-  relicType: '战术',
+  rarity: null,
+  relicType: '多元奇物',
   description: '',
   effect: '',
-  source: ''
+  price: null,
+  tradePrice: null,
+  tradeable: null,
+  remark: ''
 })
+
+const typeOptions = computed(() => (types.value.length ? types.value : ['多元奇物', '斗争之物', '巧用珍藏']))
 
 onMounted(async () => {
   const [themeRes, typeRes] = await Promise.all([themeApi.list(), relicApi.types()])
@@ -283,24 +319,32 @@ function openAdminForm(relic) {
       id: relic.id,
       version: relic.version,
       themeId: relic.themeId,
+      code: relic.code || '',
       name: relic.name,
       rarity: relic.rarity,
       relicType: relic.relicType,
-      description: relic.description,
-      effect: relic.effect,
-      source: relic.source
+      description: relic.description || '',
+      effect: relic.effect || '',
+      price: relic.price,
+      tradePrice: relic.tradePrice,
+      tradeable: relic.tradeable,
+      remark: relic.remark || ''
     })
   } else {
     Object.assign(adminForm, {
       id: null,
       version: null,
       themeId: query.themeId || themes.value[0]?.id || null,
+      code: '',
       name: '',
-      rarity: 1,
-      relicType: '战术',
+      rarity: null,
+      relicType: '多元奇物',
       description: '',
       effect: '',
-      source: ''
+      price: null,
+      tradePrice: null,
+      tradeable: null,
+      remark: ''
     })
   }
   adminFormVisible.value = true

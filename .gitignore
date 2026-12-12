@@ -42,6 +42,6 @@ application-local.yaml
 # ---------- 日志与临时文件 ----------
 logs/
 *.log
-_ref_*.txt
+# 以 _ 开头的临时导出文件（脚本调试产物）
+_*.txt
 _acl_recovery/
-_smoke_out.txt

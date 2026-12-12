@@ -1,11 +1,14 @@
 """
 接口冒烟测试（不依赖第三方库，直接用 urllib 跑）。
 
-用途：本地启动后端后执行一次，确认核心链路可用，并把结果贴进报告。
+用法：本地启动后端后执行
     python scripts/smoke_test.py
 
-覆盖：公开查询 → 登录 → 鉴权失败 → 藏品筛选 → 事件详情 → 提交修改申请 →
-      管理员审核落库 → 版本快照 → 乐观锁冲突。
+覆盖：公开查询与筛选 → 登录鉴权 → 401/403 边界 → 藏品修改申请与审核落库
+      → 版本快照 → 通宝修改申请 → 重复审核与乐观锁冲突。
+
+注意：脚本会真实修改一条藏品和一条通宝，跑完想恢复初始数据请重新执行
+      db/real_data.sql。
 """
 
 import json
@@ -15,7 +18,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# Windows 控制台默认不是 UTF-8，统一一下避免中文断言输出乱码
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
@@ -49,8 +51,7 @@ def wait_ready(timeout=120):
     start = time.time()
     while time.time() - start < timeout:
         try:
-            res = call("GET", "/themes")
-            if res.get("code") == 200:
+            if call("GET", "/themes").get("code") == 200:
                 print(f"后端已就绪（{time.time() - start:.1f}s）\n")
                 return True
         except Exception:
@@ -60,36 +61,67 @@ def wait_ready(timeout=120):
     return False
 
 
+def q(text):
+    return urllib.parse.quote(text)
+
+
 def main():
     if not wait_ready():
         sys.exit(1)
 
-    print("== 1. 公开接口 ==")
+    print("== 1. 公开查询 ==")
     themes = call("GET", "/themes")
-    check("获取主题列表", themes["code"] == 200 and len(themes["data"]) == 6,
-          f'{len(themes.get("data", []))} 个主题')
+    check("主题列表", themes["code"] == 200 and len(themes["data"]) == 2,
+          "、".join(t["name"] for t in themes["data"]))
 
-    relics = call("GET", "/relics?size=5&rarity=3")
-    check("藏品池按稀有度筛选", relics["code"] == 200 and relics["data"]["total"] == 5,
-          f'总命中 {relics["data"]["total"]} 条')
+    relics = call("GET", "/relics?size=1")
+    check("藏品池总量", relics["code"] == 200 and relics["data"]["total"] == 390,
+          f'{relics["data"]["total"]} 件')
+    relic_id = relics["data"]["records"][0]["id"]
 
-    keyword = call("GET", "/relics?size=5&keyword=" + urllib.parse.quote("剧团"))
-    check("藏品关键词搜索", keyword["code"] == 200 and keyword["data"]["total"] >= 2,
-          f'命中 {keyword["data"]["total"]} 条')
+    t0 = call("GET", "/relics?size=1&rarity=t0")
+    check("按稀有度档位筛选 t0", t0["code"] == 200 and t0["data"]["total"] == 37,
+          f'命中 {t0["data"]["total"]} 件')
 
-    event = call("GET", "/events/1")
-    check("事件详情含选项", event["code"] == 200 and len(event["data"]["options"]) == 2)
-    check("事件详情含关联藏品", len(event["data"]["relics"]) == 3,
-          f'{len(event["data"]["relics"])} 件藏品')
+    unlabeled = call("GET", "/relics?size=1&rarity=NONE")
+    check("筛选「未标注」藏品", unlabeled["code"] == 200 and unlabeled["data"]["total"] == 304,
+          f'命中 {unlabeled["data"]["total"]} 件（界园 294 + 黑流 10）')
 
-    floor = call("GET", "/events?floor=6&size=20")
-    check("按层数筛选事件", floor["code"] == 200 and floor["data"]["total"] >= 2,
-          f'第 6 层命中 {floor["data"]["total"]} 个事件')
+    keyword = call("GET", "/relics?size=5&keyword=" + q("攻击"))
+    check("藏品关键词搜索", keyword["code"] == 200 and keyword["data"]["total"] >= 5,
+          f'命中 {keyword["data"]["total"]} 件')
+
+    coins = call("GET", "/coins?size=1")
+    check("通宝总量", coins["code"] == 200 and coins["data"]["total"] == 40,
+          f'{coins["data"]["total"]} 枚')
+
+    coin_types = call("GET", "/coins/types")
+    check("通宝类别只有 花/厉/衡",
+          coin_types["code"] == 200 and sorted(coin_types["data"]) == sorted(["花", "厉", "衡"]),
+          "、".join(coin_types["data"]))
+
+    hua = call("GET", "/coins?size=1&coinType=" + q("花"))
+    check("按通宝类别筛选", hua["code"] == 200 and hua["data"]["total"] == 15,
+          f'花 类 {hua["data"]["total"]} 枚')
+    coin_id = hua["data"]["records"][0]["id"]
+
+    events = call("GET", "/events?size=1")
+    check("事件总量", events["code"] == 200 and events["data"]["total"] == 5,
+          f'{events["data"]["total"]} 个')
+    event_id = events["data"]["records"][0]["id"]
+
+    event_detail = call("GET", f"/events/{event_id}")
+    check("事件详情含选项", event_detail["code"] == 200 and len(event_detail["data"]["options"]) >= 2,
+          f'{len(event_detail["data"]["options"])} 个选项')
+    check("事件详情带「能否重复」字段", "repeatable" in event_detail["data"],
+          f'repeatable={event_detail["data"].get("repeatable")}')
+
+    floor = call("GET", "/events?size=20&floor=6")
+    check("按区域筛选事件", floor["code"] == 200 and floor["data"]["total"] >= 1,
+          f'区域 VI 命中 {floor["data"]["total"]} 个')
 
     print("\n== 2. 鉴权 ==")
-    no_token = call("GET", "/profile")
-    check("未登录访问受保护接口返回 401", no_token["code"] == 401, no_token["message"])
-
+    check("未登录访问受保护接口返回 401", call("GET", "/profile")["code"] == 401)
     bad = call("POST", "/auth/login", {"username": "admin", "password": "wrong"})
     check("错误密码被拒绝", bad["code"] == 400, bad["message"])
 
@@ -101,47 +133,45 @@ def main():
     check("普通用户登录", user["code"] == 200 and user["data"]["user"]["role"] == "USER")
     user_token = user["data"]["token"]
 
-    forbidden = call("GET", "/edit-requests/pending", token=user_token)
-    check("普通用户访问管理接口返回 403", forbidden["code"] == 403, forbidden["message"])
+    check("普通用户访问管理接口返回 403",
+          call("GET", "/edit-requests/pending", token=user_token)["code"] == 403)
 
-    print("\n== 3. 协同编辑闭环 ==")
-    before = call("GET", "/relics/8", token=user_token)
-    old_effect = before["data"]["effect"]
+    print("\n== 3. 藏品修改申请 → 审核落库 ==")
+    before = call("GET", f"/relics/{relic_id}", token=user_token)
+    old_effect = before["data"]["effect"] or ""
     old_version = before["data"]["version"]
 
     submitted = call("POST", "/edit-requests", {
         "targetType": "RELIC",
-        "targetId": 8,
+        "targetId": relic_id,
         "action": "UPDATE",
-        "after": {"effect": "术师干员攻击力 +10%（实测校准）"},
+        "after": {"effect": (old_effect + "（冒烟测试校准）")},
         "reason": "冒烟测试：验证审核落库链路"
     }, token=user_token)
-    check("提交修改申请", submitted["code"] == 200, f'申请 id={submitted.get("data")}')
+    check("提交藏品修改申请", submitted["code"] == 200, f'申请 id={submitted.get("data")}')
     request_id = submitted["data"]
 
     dup = call("POST", "/edit-requests", {
-        "targetType": "RELIC", "targetId": 8, "action": "UPDATE",
+        "targetType": "RELIC", "targetId": relic_id, "action": "UPDATE",
         "after": {"effect": "重复提交"}, "reason": "重复"
     }, token=user_token)
     check("同一目标重复提交被拦截", dup["code"] == 400, dup["message"])
 
     pending = call("GET", "/edit-requests/pending", token=admin_token)
-    check("管理员看到待审核申请", pending["code"] == 200 and pending["data"]["total"] >= 1,
-          f'{pending["data"]["total"]} 条待审')
     item = next((r for r in pending["data"]["records"] if r["id"] == request_id), None)
-    check("待审列表回填了提交人昵称", item is not None and item.get("userNickname") is not None,
+    check("待审列表回填提交人昵称", item is not None and item.get("userNickname") is not None,
           item.get("userNickname") if item else "未找到")
 
     reviewed = call("POST", f"/edit-requests/{request_id}/review",
                     {"approved": True, "comment": "冒烟测试通过"}, token=admin_token)
     check("审核通过", reviewed["code"] == 200, reviewed["message"])
 
-    after = call("GET", "/relics/8", token=user_token)
-    check("修改已落库", after["data"]["effect"].endswith("（实测校准）"), after["data"]["effect"])
+    after = call("GET", f"/relics/{relic_id}", token=user_token)
+    check("修改已落库", "（冒烟测试校准）" in (after["data"]["effect"] or ""))
     check("版本号 +1（乐观锁生效）", after["data"]["version"] == old_version + 1,
           f'{old_version} -> {after["data"]["version"]}')
 
-    revisions = call("GET", "/edit-requests/revisions?targetType=RELIC&targetId=8")
+    revisions = call("GET", f"/edit-requests/revisions?targetType=RELIC&targetId={relic_id}")
     check("生成了版本快照", revisions["code"] == 200 and len(revisions["data"]) == 1,
           f'v{revisions["data"][0]["versionNo"]}' if revisions["data"] else "无")
 
@@ -149,11 +179,34 @@ def main():
                  {"approved": True, "comment": "重复审核"}, token=admin_token)
     check("重复审核被拦截（409）", again["code"] == 409, again["message"])
 
-    stale = call("PUT", "/relics/8", {
-        "id": 8, "themeId": 3, "name": "珊瑚碎屑", "rarity": 1, "relicType": "战术",
-        "version": old_version  # 故意用过期的版本号
+    stale = call("PUT", f"/relics/{relic_id}", {
+        "id": relic_id, "themeId": before["data"]["themeId"], "name": before["data"]["name"],
+        "rarity": before["data"]["rarity"], "relicType": before["data"]["relicType"],
+        "version": old_version
     }, token=admin_token)
     check("管理员用过期版本号修改返回 409", stale["code"] == 409, stale["message"])
+
+    print("\n== 4. 通宝修改申请 → 审核落库 ==")
+    coin_before = call("GET", f"/coins/{coin_id}")
+    old_desc = coin_before["data"]["description"] or ""
+
+    coin_submitted = call("POST", "/edit-requests", {
+        "targetType": "COIN",
+        "targetId": coin_id,
+        "action": "UPDATE",
+        "after": {"description": old_desc + "（冒烟测试补充）"},
+        "reason": "冒烟测试：验证通宝也能走审核链路"
+    }, token=user_token)
+    check("提交通宝修改申请", coin_submitted["code"] == 200, f'申请 id={coin_submitted.get("data")}')
+
+    coin_review = call("POST", f'/edit-requests/{coin_submitted["data"]}/review',
+                       {"approved": True, "comment": "通宝通过"}, token=admin_token)
+    check("通宝审核通过", coin_review["code"] == 200, coin_review["message"])
+
+    coin_after = call("GET", f"/coins/{coin_id}")
+    check("通宝修改已落库", "（冒烟测试补充）" in (coin_after["data"]["description"] or ""))
+    check("通宝版本号 +1", coin_after["data"]["version"] == coin_before["data"]["version"] + 1,
+          f'{coin_before["data"]["version"]} -> {coin_after["data"]["version"]}')
 
     print("\n" + "=" * 56)
     print(f"通过 {len(PASS)} 项，失败 {len(FAIL)} 项")
