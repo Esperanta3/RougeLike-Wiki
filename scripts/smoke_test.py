@@ -74,6 +74,19 @@ def main():
     check("主题列表", themes["code"] == 200 and len(themes["data"]) == 2,
           "、".join(t["name"] for t in themes["data"]))
 
+    theme_jy = call("GET", "/themes/1")
+    codes_jy = [m["code"] for m in theme_jy["data"]["modules"]]
+    check("界园的模块由数据决定", codes_jy == ["RELIC", "COIN", "SHISUI"], "、".join(codes_jy))
+    relic_module = next(m for m in theme_jy["data"]["modules"] if m["code"] == "RELIC")
+    check("模块条目数准确", relic_module["count"] == 294, f'收藏品 {relic_module["count"]} 件')
+    shisui = next(m for m in theme_jy["data"]["modules"] if m["code"] == "SHISUI")
+    check("未接入的模块标记为 disabled", shisui["enabled"] is False)
+
+    theme_bl = call("GET", "/themes/2")
+    codes_bl = [m["code"] for m in theme_bl["data"]["modules"]]
+    check("黑流的模块由数据决定",
+          codes_bl == ["RELIC", "EVENT", "PART", "UTOPIA", "DYSTOPIA"], "、".join(codes_bl))
+
     relics = call("GET", "/relics?size=1")
     check("藏品池总量", relics["code"] == 200 and relics["data"]["total"] == 390,
           f'{relics["data"]["total"]} 件')

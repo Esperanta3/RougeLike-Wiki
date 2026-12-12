@@ -44,7 +44,27 @@
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
-| GET | `/themes` | 全部开放主题，按 sortOrder 升序 | 公开 |
+| GET | `/themes` | 全部开放主题，按 sortOrder 升序，**含各自模块与条目数** | 公开 |
+| GET | `/themes/{id}` | 单个主题（含模块），主题页使用 | 公开 |
+
+**GET /themes 响应 data（节选）**
+
+```json
+[
+  {
+    "id": 1, "code": "IS6", "name": "岁的界园志异",
+    "modules": [
+      { "code": "RELIC", "name": "收藏品", "enabled": true,  "count": 294 },
+      { "code": "COIN",  "name": "通宝",   "enabled": true,  "count": 40 },
+      { "code": "SHISUI","name": "岁时",   "enabled": false, "count": null }
+    ]
+  }
+]
+```
+
+> 主题有哪些模块由 `is_theme_module` 表决定，不写死在代码里：
+> 新增一期主题只需插几行，前端自动生成页签。
+> `enabled=false` 表示该类数据尚未接入，前端展示入口但提示「数据待接入」。
 
 ---
 

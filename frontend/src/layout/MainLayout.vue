@@ -67,12 +67,14 @@ const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 
-// 路由表里带 icon 的子路由直接生成菜单，管理端菜单仅管理员可见
+// 路由表里带 icon 的子路由直接生成菜单，管理端菜单仅管理员可见，
+// 详情页（hideInMenu）只做跳转、不进菜单
 const menus = computed(() =>
   router
     .getRoutes()
     .find((r) => r.path === '/')
-    .children.filter((child) => !child.meta.requiresAdmin || userStore.isAdmin)
+    .children.filter((child) => !child.meta.hideInMenu)
+    .filter((child) => !child.meta.requiresAdmin || userStore.isAdmin)
     .map((child) => ({
       path: '/' + child.path,
       title: child.meta.title,

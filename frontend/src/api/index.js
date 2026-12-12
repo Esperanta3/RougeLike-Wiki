@@ -9,7 +9,8 @@ export const authApi = {
 
 /** 主题 */
 export const themeApi = {
-  list: () => request.get('/themes')
+  list: () => request.get('/themes'),
+  detail: (id) => request.get(`/themes/${id}`)
 }
 
 /** 藏品 */

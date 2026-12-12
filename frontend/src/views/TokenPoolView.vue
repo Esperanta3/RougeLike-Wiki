@@ -1,11 +1,19 @@
 <template>
   <div>
-    <h2 class="wiki-page-title">{{ title }}</h2>
-    <p class="wiki-page-desc">{{ description }}</p>
+    <template v-if="!embedded">
+      <h2 class="wiki-page-title">{{ title }}</h2>
+      <p class="wiki-page-desc">{{ description }}</p>
+    </template>
 
     <div class="wiki-panel">
       <div class="wiki-filter">
-        <el-select v-model="query.themeId" placeholder="全部主题" clearable @change="reload">
+        <el-select
+          v-if="!embedded"
+          v-model="query.themeId"
+          placeholder="全部主题"
+          clearable
+          @change="reload"
+        >
           <el-option v-for="theme in themes" :key="theme.id" :label="theme.name" :value="theme.id" />
         </el-select>
 
@@ -169,7 +177,11 @@ import { editRequestApi, themeApi, tokenApi } from '@/api'
 import { useUserStore } from '@/stores/user'
 
 const props = defineProps({
-  kind: { type: String, required: true }
+  kind: { type: String, required: true },
+  // 传入主题 id 时只看该主题（主题页内嵌使用）
+  themeId: { type: Number, default: null },
+  // 内嵌模式：隐藏页面标题与主题选择器
+  embedded: { type: Boolean, default: false }
 })
 
 const userStore = useUserStore()
@@ -190,7 +202,7 @@ const loading = ref(false)
 
 const query = reactive({
   kind: props.kind,
-  themeId: null,
+  themeId: props.themeId,
   category: null,
   rarity: null,
   keyword: '',

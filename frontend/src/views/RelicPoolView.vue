@@ -1,14 +1,22 @@
 <template>
   <div>
-    <h2 class="wiki-page-title">藏品池</h2>
-    <p class="wiki-page-desc">
-      按主题、稀有度、类型与效果关键词筛选全部藏品；点开卡片可看到描述、效果、价格与相关事件。
-    </p>
+    <template v-if="!embedded">
+      <h2 class="wiki-page-title">藏品池</h2>
+      <p class="wiki-page-desc">
+        按主题、稀有度、类型与效果关键词筛选全部藏品；点开卡片可看到描述、效果、价格与相关事件。
+      </p>
+    </template>
 
     <!-- 筛选栏 -->
     <div class="wiki-panel">
       <div class="wiki-filter">
-        <el-select v-model="query.themeId" placeholder="全部主题" clearable @change="reload">
+        <el-select
+          v-if="!embedded"
+          v-model="query.themeId"
+          placeholder="全部主题"
+          clearable
+          @change="reload"
+        >
           <el-option v-for="theme in themes" :key="theme.id" :label="theme.name" :value="theme.id" />
         </el-select>
 
@@ -220,6 +228,13 @@ import { relicApi, themeApi } from '@/api'
 import { useUserStore } from '@/stores/user'
 import EditRequestDialog from '@/components/EditRequestDialog.vue'
 
+const props = defineProps({
+  // 传入主题 id 时只看该主题（主题页内嵌使用）
+  themeId: { type: Number, default: null },
+  // 内嵌模式：隐藏页面标题与主题选择器
+  embedded: { type: Boolean, default: false }
+})
+
 const userStore = useUserStore()
 
 const themes = ref([])
@@ -229,7 +244,7 @@ const total = ref(0)
 const loading = ref(false)
 
 const query = reactive({
-  themeId: null,
+  themeId: props.themeId,
   rarity: null,
   relicType: null,
   keyword: '',

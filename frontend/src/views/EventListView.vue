@@ -1,11 +1,19 @@
 <template>
   <div>
-    <h2 class="wiki-page-title">事件节点</h2>
-    <p class="wiki-page-desc">按主题、类型与出现层数查找事件，点开可看到全部选项与可能获得的藏品。</p>
+    <template v-if="!embedded">
+      <h2 class="wiki-page-title">事件节点</h2>
+      <p class="wiki-page-desc">按主题、类型与出现层数查找事件，点开可看到全部选项与可能获得的藏品。</p>
+    </template>
 
     <div class="wiki-panel">
       <div class="wiki-filter">
-        <el-select v-model="query.themeId" placeholder="全部主题" clearable @change="reload">
+        <el-select
+          v-if="!embedded"
+          v-model="query.themeId"
+          placeholder="全部主题"
+          clearable
+          @change="reload"
+        >
           <el-option v-for="theme in themes" :key="theme.id" :label="theme.name" :value="theme.id" />
         </el-select>
 
@@ -169,6 +177,12 @@ import { eventApi, themeApi } from '@/api'
 import { useUserStore } from '@/stores/user'
 import EditRequestDialog from '@/components/EditRequestDialog.vue'
 
+const props = defineProps({
+  // 传入主题 id 时只看该主题（主题页内嵌使用）
+  themeId: { type: Number, default: null },
+  embedded: { type: Boolean, default: false }
+})
+
 const userStore = useUserStore()
 
 // 数据源里的「出现层数」写作「区域III至区域V」，这里换算成罗马数字展示
@@ -197,7 +211,7 @@ const total = ref(0)
 const loading = ref(false)
 
 const query = reactive({
-  themeId: null,
+  themeId: props.themeId,
   eventType: null,
   floor: null,
   keyword: '',

@@ -70,6 +70,29 @@ CREATE TABLE is_theme (
 ) ENGINE = InnoDB COMMENT = '集成战略主题表';
 
 /* -----------------------------------------------------------------------------
+ * 3.1 is_theme_module  主题模块表（is_theme 1:N）
+ *
+ * 每个主题拥有的模块不同：界园是「收藏品 / 通宝 / 岁时」，
+ * 黑流树海是「收藏品 / 事件 / 零件 / 乌托邦 / 实托邦」。
+ * 把模块做成数据而不是写死在代码里，以后加主题只加几行 INSERT。
+ *
+ * enabled=0 表示该类数据尚未接入，前端仍展示入口但提示「数据待接入」。
+ * -------------------------------------------------------------------------- */
+CREATE TABLE is_theme_module (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  theme_id    BIGINT UNSIGNED NOT NULL                COMMENT '所属主题 is_theme.id',
+  module_code VARCHAR(16)     NOT NULL                COMMENT 'RELIC/EVENT/COIN/PART/UTOPIA/DYSTOPIA/SHISUI',
+  module_name VARCHAR(32)     NOT NULL                COMMENT '展示名称，如「收藏品」「乌托邦」',
+  sort_order  INT             NOT NULL DEFAULT 0      COMMENT '排序值，越小越靠前',
+  enabled     TINYINT         NOT NULL DEFAULT 1      COMMENT '1-已接入 0-待接入',
+  create_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_theme_module (theme_id, module_code),
+  CONSTRAINT fk_module_theme FOREIGN KEY (theme_id) REFERENCES is_theme (id) ON DELETE CASCADE
+) ENGINE = InnoDB COMMENT = '主题模块表（is_theme 1:N）';
+
+/* -----------------------------------------------------------------------------
  * 4. is_relic  藏品表
  * -------------------------------------------------------------------------- */
 CREATE TABLE is_relic (

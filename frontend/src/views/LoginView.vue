@@ -81,7 +81,7 @@ async function doLogin() {
     const { data } = await authApi.login(loginForm)
     userStore.setLogin(data)
     ElMessage.success(`欢迎回来，${data.user.nickname || data.user.username}`)
-    router.replace(route.query.redirect || '/relics')
+    router.replace(route.query.redirect || '/themes')
   } finally {
     loading.value = false
   }

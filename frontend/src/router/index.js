@@ -11,33 +11,19 @@ const routes = [
   {
     path: '/',
     component: () => import('@/layout/MainLayout.vue'),
-    redirect: '/relics',
+    redirect: '/themes',
     children: [
       {
-        path: 'relics',
-        name: 'relics',
-        component: () => import('@/views/RelicPoolView.vue'),
-        meta: { title: '藏品池', icon: 'Coin' }
+        path: 'themes',
+        name: 'themes',
+        component: () => import('@/views/ThemeListView.vue'),
+        meta: { title: '主题', icon: 'Collection' }
       },
       {
-        path: 'events',
-        name: 'events',
-        component: () => import('@/views/EventListView.vue'),
-        meta: { title: '事件节点', icon: 'Compass' }
-      },
-      {
-        path: 'coins',
-        name: 'coins',
-        component: () => import('@/views/TokenPoolView.vue'),
-        props: { kind: 'COIN' },
-        meta: { title: '通宝', icon: 'Medal' }
-      },
-      {
-        path: 'parts',
-        name: 'parts',
-        component: () => import('@/views/TokenPoolView.vue'),
-        props: { kind: 'PART' },
-        meta: { title: '零件', icon: 'Box' }
+        path: 'themes/:id',
+        name: 'themeDetail',
+        component: () => import('@/views/ThemeDetailView.vue'),
+        meta: { title: '主题详情', hideInMenu: true }
       },
       {
         path: 'my-requests',
@@ -61,7 +47,7 @@ const routes = [
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/relics'
+    redirect: '/themes'
   }
 ]
 
