@@ -9,11 +9,18 @@ server:
 spring:
   application:
     name: arknights-wiki
+  config:
+    # 本地真实配置（数据库密码等）放在 application-local.yml，
+    # 该文件已被 .gitignore 忽略，不会进版本库。
+    # 没有这个文件也能启动，只是数据库密码为空，需要靠环境变量提供。
+    import: optional:classpath:application-local.yml
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/arknights_wiki?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
-    username: wiki
-    password: wiki@123456
+    url: ${WIKI_DB_URL:jdbc:mysql://localhost:3306/arknights_wiki?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true}
+    username: ${WIKI_DB_USERNAME:wiki}
+    # 不在仓库里写真实密码：优先读环境变量 WIKI_DB_PASSWORD，
+    # 本地开发则写在 application-local.yml 中
+    password: ${WIKI_DB_PASSWORD:}
     hikari:
       maximum-pool-size: 10
       minimum-idle: 2
@@ -39,8 +46,10 @@ mybatis-plus:
 
 wiki:
   jwt:
-    # HMAC-SHA256 要求密钥不少于 256 bit，生产环境应放入环境变量
-    secret: arknights-wiki-2026-course-project-secret-key-change-me-in-production
+    # HMAC-SHA256 要求密钥不少于 256 bit。
+    # 这里的默认值仅供本地开发，部署到公网前必须用环境变量 WIKI_JWT_SECRET 覆盖，
+    # 否则知道本仓库的人可以伪造 token。
+    secret: ${WIKI_JWT_SECRET:dev-only-arknights-wiki-secret-key-override-me-0123456789}
     expire-minutes: 720
     header: Authorization
     prefix: "Bearer "

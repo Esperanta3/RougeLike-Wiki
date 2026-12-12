@@ -52,15 +52,29 @@ mysql -u root -p < db/schema.sql
 mysql -u root -p < db/seed.sql
 ```
 
-首次运行前请先创建业务账号（避免应用直接用 root）：
+首次运行前请先创建业务账号（避免应用直接用 root），把 `<你的密码>` 换成自己的：
 
 ```sql
-CREATE USER IF NOT EXISTS 'wiki'@'localhost' IDENTIFIED BY 'wiki@123456';
+CREATE USER IF NOT EXISTS 'wiki'@'localhost' IDENTIFIED BY '<你的密码>';
 GRANT ALL PRIVILEGES ON arknights_wiki.* TO 'wiki'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
 ### 4.2 后端
+
+先准备本地配置：
+
+```bash
+cd backend/src/main/resources
+cp application-local.yml.example application-local.yml
+# 编辑 application-local.yml，填入上一步设置的数据库密码
+```
+
+> `application-local.yml` 已在 `.gitignore` 中，不会被提交。
+> 仓库里的 `application.yml` 只包含占位值，也可以改用环境变量
+> `WIKI_DB_PASSWORD` / `WIKI_JWT_SECRET` 覆盖。
+
+然后启动：
 
 ```bash
 cd backend
