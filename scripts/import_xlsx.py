@@ -142,28 +142,49 @@ def parse_relics_bl():
 
 
 def parse_coins():
+    """通宝：界园独有，类别为 花/厉/衡。"""
     coins = []
     for row in load_sheet(FILE_JY, "通宝"):
         raw_name = clean(row[1])
         if not raw_name:
             continue
-        coin_type = clean(row[0]) or "花"
+        category = clean(row[0]) or "花"
         name = raw_name
-        # 「花-分久必合」-> 类型=花, 名称=分久必合
+        # 「花-分久必合」-> 类别=花, 名称=分久必合
         # 通宝只有 花 / 厉 / 衡 三类
         match = re.match(r"^([花厉衡])\s*[-－—]\s*(.+)$", raw_name)
         if match:
-            coin_type = match.group(1)
+            category = match.group(1)
             name = match.group(2).strip()
         coins.append({
             "theme_id": THEME_JY,
-            "coin_type": coin_type,
+            "kind": "COIN",
+            "category": category,
             "name": name,
             "rarity": clean(row[2]),
             "description": clean(row[3]),
             "effect": clean(row[4]),
         })
     return coins
+
+
+def parse_parts():
+    """零件：黑流树海独有，类别为 自然物/加工品/概念体。"""
+    parts = []
+    for row in load_sheet(FILE_BL, "零件"):
+        name = clean(row[0])
+        if not name:
+            continue
+        parts.append({
+            "theme_id": THEME_BL,
+            "kind": "PART",
+            "category": clean(row[1]) or "未分类",
+            "name": name,
+            "rarity": clean(row[2]),
+            "description": clean(row[3]),
+            "effect": clean(row[4]),
+        })
+    return parts
 
 
 def parse_events():
@@ -212,10 +233,11 @@ def main():
 
     relics = parse_relics_jy() + parse_relics_bl()
     coins = parse_coins()
+    parts = parse_parts()
     events = parse_events()
 
-    # 同一主题内重名会被唯一键拦下，先自查
-    for label, items in (("藏品", relics), ("通宝", coins)):
+    # 同一主题 + 同一类别下重名会被唯一键拦下，先自查
+    for label, items in (("藏品", relics), ("通宝", coins), ("零件", parts)):
         seen = {}
         for item in items:
             key = (item["theme_id"], item["name"])
@@ -227,7 +249,7 @@ def main():
     lines.append("/* ============================================================")
     lines.append(" *  真实业务数据（由 scripts/import_xlsx.py 生成，请勿手改）")
     lines.append(" *  来源：藏品的黑流树海 / 岁的界园志异 两份数据表")
-    lines.append(f" *  藏品 {len(relics)} 件 / 通宝 {len(coins)} 枚 / 事件 {len(events)} 个")
+    lines.append(f" *  藏品 {len(relics)} 件 / 通宝 {len(coins)} 枚 / 零件 {len(parts)} 件 / 事件 {len(events)} 个")
     lines.append(" * ============================================================ */")
     lines.append("USE arknights_wiki;")
     lines.append("")
@@ -240,7 +262,7 @@ def main():
     lines.append("TRUNCATE TABLE is_event_option;")
     lines.append("TRUNCATE TABLE is_event;")
     lines.append("TRUNCATE TABLE is_relic;")
-    lines.append("TRUNCATE TABLE is_coin;")
+    lines.append("TRUNCATE TABLE is_token;")
     lines.append("SET FOREIGN_KEY_CHECKS = 1;")
     lines.append("")
 
@@ -266,21 +288,22 @@ def main():
     lines.append(f"ALTER TABLE is_relic AUTO_INCREMENT = {len(relics) + 1};")
     lines.append("")
 
-    # ---- 通宝 ----
-    lines.append(f"-- 通宝 {len(coins)} 枚")
-    for index, coin in enumerate(coins, start=1):
+    # ---- 通宝 + 零件（共用 is_token，用 kind 区分）----
+    lines.append(f"-- 通宝 {len(coins)} 枚 + 零件 {len(parts)} 件（共用 is_token）")
+    for index, token in enumerate(coins + parts, start=1):
         values = ", ".join([
-            str(coin["theme_id"]),
-            sql_str(coin["coin_type"]),
-            sql_str(coin["name"]),
-            sql_str(coin["rarity"]),
-            sql_str(coin["description"]),
-            sql_str(coin["effect"]),
+            str(token["theme_id"]),
+            sql_str(token["kind"]),
+            sql_str(token["category"]),
+            sql_str(token["name"]),
+            sql_str(token["rarity"]),
+            sql_str(token["description"]),
+            sql_str(token["effect"]),
         ])
         lines.append(
-            f"INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) "
+            f"INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) "
             f"VALUES ({index}, {values});")
-    lines.append(f"ALTER TABLE is_coin AUTO_INCREMENT = {len(coins) + 1};")
+    lines.append(f"ALTER TABLE is_token AUTO_INCREMENT = {len(coins) + len(parts) + 1};")
     lines.append("")
 
     # ---- 事件 + 选项 ----
@@ -315,7 +338,7 @@ def main():
     OUT_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print(f"藏品 {len(relics)} 件（界园 {len(parse_relics_jy())} / 黑流 {len(parse_relics_bl())}）")
-    print(f"通宝 {len(coins)} 枚")
+    print(f"通宝 {len(coins)} 枚 / 零件 {len(parts)} 件（合并写入 is_token）")
     print(f"事件 {len(events)} 个，选项 {sum(len(e['options']) for e in events)} 条")
     print(f"已写出：{OUT_FILE}")
 

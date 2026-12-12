@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --wiki-bg: #f4f5f7;
   --wiki-sidebar: #1d2029;
   --wiki-sidebar-active: #2b2f3a;
@@ -258,7 +258,7 @@ body {
   font-style: italic;
 }
 
-.coin-type-tag {
+.token-category-tag {
   display: inline-block;
   min-width: 20px;
   text-align: center;
@@ -404,3 +404,4 @@ body {
     width: 100%;
   }
 }
+

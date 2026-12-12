@@ -111,21 +111,26 @@
 
 ---
 
-## 5. 通宝 `/coins`（岁的界园志异）
+## 5. 通宝 / 零件 `/tokens`
+
+两者共用 `is_token` 表，用 `kind` 区分：`COIN`（通宝）、`PART`（零件）。
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
-| GET | `/coins` | 通宝分页 + 筛选 | 公开 |
-| GET | `/coins/types` | 类别列表（花 / 厉 / 衡） | 公开 |
-| GET | `/coins/{id}` | 通宝详情 | 公开 |
-| POST | `/coins` | 新增通宝 | 🛡 ADMIN |
-| PUT | `/coins/{id}` | 修改通宝（乐观锁） | 🛡 ADMIN |
-| DELETE | `/coins/{id}` | 逻辑删除 | 🛡 ADMIN |
+| GET | `/tokens` | 分页 + 筛选（需带 `kind`） | 公开 |
+| GET | `/tokens/categories?kind=COIN` | 类别列表 | 公开 |
+| GET | `/tokens/{id}` | 详情 | 公开 |
+| POST | `/tokens` | 新增 | 🛡 ADMIN |
+| PUT | `/tokens/{id}` | 修改（乐观锁） | 🛡 ADMIN |
+| DELETE | `/tokens/{id}` | 逻辑删除 | 🛡 ADMIN |
 
-查询参数：`themeId`、`coinType`（花/厉/衡）、`rarity`（t0–t3 或 NONE）、`keyword`、`page`、`size`。
+查询参数：`kind`（COIN / PART）、`themeId`、`category`、`rarity`（t0–t3 或 NONE）、`keyword`、`page`、`size`。
 
-> 通宝与藏品是**并列**的两类图鉴条目，都挂在主题下，彼此之间没有外键；
-> 分开建表的原因见 `db/schema.sql` 中 `is_coin` 的注释。
+类别取值：通宝 `花 / 厉 / 衡`，零件 `自然物 / 加工品 / 概念体`。
+
+> 为什么通宝和零件共用一张表、却和藏品分开：前者字段完全同构（类别、名称、稀有度、描述、效果），
+> 后者有编号、行商价格、易与价格、能否交换等专属字段，且「类型」是品目。
+> 详见 `db/schema.sql` 中 `is_token` 的注释。
 
 ---
 

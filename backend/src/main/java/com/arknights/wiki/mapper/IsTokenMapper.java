@@ -1,9 +1,9 @@
 package com.arknights.wiki.mapper;
 
-import com.arknights.wiki.entity.IsCoin;
+import com.arknights.wiki.entity.IsToken;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
-public interface IsCoinMapper extends BaseMapper<IsCoin> {
+public interface IsTokenMapper extends BaseMapper<IsToken> {
 }

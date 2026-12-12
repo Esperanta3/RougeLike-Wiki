@@ -91,19 +91,37 @@ def main():
     check("藏品关键词搜索", keyword["code"] == 200 and keyword["data"]["total"] >= 5,
           f'命中 {keyword["data"]["total"]} 件')
 
-    coins = call("GET", "/coins?size=1")
+    coins = call("GET", "/tokens?size=1&kind=COIN")
     check("通宝总量", coins["code"] == 200 and coins["data"]["total"] == 40,
           f'{coins["data"]["total"]} 枚')
 
-    coin_types = call("GET", "/coins/types")
+    coin_categories = call("GET", "/tokens/categories?kind=COIN")
     check("通宝类别只有 花/厉/衡",
-          coin_types["code"] == 200 and sorted(coin_types["data"]) == sorted(["花", "厉", "衡"]),
-          "、".join(coin_types["data"]))
+          coin_categories["code"] == 200 and sorted(coin_categories["data"]) == sorted(["花", "厉", "衡"]),
+          "、".join(coin_categories["data"]))
 
-    hua = call("GET", "/coins?size=1&coinType=" + q("花"))
+    hua = call("GET", "/tokens?size=1&kind=COIN&category=" + q("花"))
     check("按通宝类别筛选", hua["code"] == 200 and hua["data"]["total"] == 15,
           f'花 类 {hua["data"]["total"]} 枚')
     coin_id = hua["data"]["records"][0]["id"]
+
+    parts = call("GET", "/tokens?size=1&kind=PART")
+    check("零件总量", parts["code"] == 200 and parts["data"]["total"] == 20,
+          f'{parts["data"]["total"]} 件')
+
+    part_categories = call("GET", "/tokens/categories?kind=PART")
+    check("零件种类为 自然物/加工品/概念体",
+          part_categories["code"] == 200
+          and sorted(part_categories["data"]) == sorted(["自然物", "加工品", "概念体"]),
+          "、".join(part_categories["data"]))
+
+    part_id = parts["data"]["records"][0]["id"]
+    part_detail = call("GET", f"/tokens/{part_id}")
+    check("零件详情字段完整", part_detail["code"] == 200 and part_detail["data"]["kind"] == "PART",
+          part_detail["data"]["name"])
+
+    check("通宝与零件共用一张表但互不串号",
+          call("GET", f"/tokens/{coin_id}")["data"]["kind"] == "COIN")
 
     events = call("GET", "/events?size=1")
     check("事件总量", events["code"] == 200 and events["data"]["total"] == 5,
@@ -187,7 +205,7 @@ def main():
     check("管理员用过期版本号修改返回 409", stale["code"] == 409, stale["message"])
 
     print("\n== 4. 通宝修改申请 → 审核落库 ==")
-    coin_before = call("GET", f"/coins/{coin_id}")
+    coin_before = call("GET", f"/tokens/{coin_id}")
     old_desc = coin_before["data"]["description"] or ""
 
     coin_submitted = call("POST", "/edit-requests", {
@@ -203,10 +221,33 @@ def main():
                        {"approved": True, "comment": "通宝通过"}, token=admin_token)
     check("通宝审核通过", coin_review["code"] == 200, coin_review["message"])
 
-    coin_after = call("GET", f"/coins/{coin_id}")
+    coin_after = call("GET", f"/tokens/{coin_id}")
     check("通宝修改已落库", "（冒烟测试补充）" in (coin_after["data"]["description"] or ""))
     check("通宝版本号 +1", coin_after["data"]["version"] == coin_before["data"]["version"] + 1,
           f'{coin_before["data"]["version"]} -> {coin_after["data"]["version"]}')
+
+    print("\n== 5. 零件修改申请（共用 is_token，独立审核）==")
+    part_before = call("GET", f"/tokens/{part_id}")
+    part_submitted = call("POST", "/edit-requests", {
+        "targetType": "PART",
+        "targetId": part_id,
+        "action": "UPDATE",
+        "after": {"effect": (part_before["data"]["effect"] or "") + "（冒烟测试校准）"},
+        "reason": "冒烟测试：验证零件与通宝共用表但审核独立"
+    }, token=user_token)
+    check("提交零件修改申请", part_submitted["code"] == 200, f'申请 id={part_submitted.get("data")}')
+
+    part_review = call("POST", f'/edit-requests/{part_submitted["data"]}/review',
+                       {"approved": True, "comment": "零件通过"}, token=admin_token)
+    check("零件审核通过", part_review["code"] == 200, part_review["message"])
+
+    part_after = call("GET", f"/tokens/{part_id}")
+    check("零件修改已落库", "（冒烟测试校准）" in (part_after["data"]["effect"] or ""))
+    check("零件版本号 +1", part_after["data"]["version"] == part_before["data"]["version"] + 1,
+          f'{part_before["data"]["version"]} -> {part_after["data"]["version"]}')
+
+    revisions = call("GET", f"/edit-requests/revisions?targetType=PART&targetId={part_id}")
+    check("零件生成了独立版本快照", revisions["code"] == 200 and len(revisions["data"]) == 1)
 
     print("\n" + "=" * 56)
     print(f"通过 {len(PASS)} 项，失败 {len(FAIL)} 项")

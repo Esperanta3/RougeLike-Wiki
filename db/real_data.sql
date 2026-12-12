@@ -1,7 +1,7 @@
 /* ============================================================
  *  真实业务数据（由 scripts/import_xlsx.py 生成，请勿手改）
  *  来源：藏品的黑流树海 / 岁的界园志异 两份数据表
- *  藏品 390 件 / 通宝 40 枚 / 事件 5 个
+ *  藏品 390 件 / 通宝 40 枚 / 零件 20 件 / 事件 5 个
  * ============================================================ */
 USE arknights_wiki;
 
@@ -13,7 +13,7 @@ TRUNCATE TABLE is_edit_request;
 TRUNCATE TABLE is_event_option;
 TRUNCATE TABLE is_event;
 TRUNCATE TABLE is_relic;
-TRUNCATE TABLE is_coin;
+TRUNCATE TABLE is_token;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- 藏品 390 件
@@ -409,48 +409,68 @@ INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, rel
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (390, 2, '096', '支援雾机', NULL, '每次战斗中携带1个失修舞台雾机', 't2', '支援道具', 8, NULL, NULL, NULL);
 ALTER TABLE is_relic AUTO_INCREMENT = 391;
 
--- 通宝 40 枚
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (1, 1, '花', '分久必合', 't0', '百氏兴乱，神明睥睨。英杰出世，炎祚久续。', '投出时，使战斗中最后部署的干员攻击力+50％，攻击速度+50，生命值+50％，初始技力+10');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (2, 1, '花', '神秘商贾', 't0', '革旧之机，从新之望，非无可买，愿以何换？', '加入钱盒时，票券+4。投出时，购买道具及在失与得交换收藏品时，希望+1。（下次投钱前变化为-大炎通宝）');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (3, 1, '厉', '移山难', 't1', '土木学子，念彼高山。移城在即，技尤不及。', '投出时，所有敌方单位防御力+2000，但每次受到伤害时防御力-100（最多叠加25次），可在筹谋中升级');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (4, 1, '厉', '勾吴盛景', 't2', '落于炎东，烟雨漫江。珍奇难得，巧工难寻。', '失去时，获得3个收藏品。每投出一次，使失去时获得的收藏品数量-1（最多减至0）');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (5, 1, '厉', '南武盛景', 't3', '落于炎南，山高林险。以技傍身，以力伏患。', '投出时，敌方单位攻击力+20％。失去时，获得一个随机收藏品。携带期间每经过一场作战，失去时额外获得一个收藏品。（最多获得5个）');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (6, 1, '厉', '一字落', 't1', '教而化之，民识俞开，无字无念，了了忘缘。', '投出时，初始的部署费用+99，费用自然回复速度降低50%');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (7, 1, '厉', '东缺角', 't2', '天圆地方，东缺一角。言不入耳，家宅不宁。', '投出时，精英及领袖敌人的法术抗性+10，在险路恶敌及岁兽残识中法术抗性额外+20');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (8, 1, '厉', '两江春', 't1', '散仙妙手，春回两江。青山有碍，心摧不弃', '投出时，所有敌人的最大生命值+50%，但受到阻挡时每秒受到5%当前生命值的法术伤害');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (9, 1, '厉', '人间长存', 't0', '钢铁拟心，岂能久乎。欲存于世，砥砺必行。', '投出时，干员首次被击倒不撤退，原地再部署并随机选择部署方向');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (10, 1, '花', '百灶盛景', 't1', '国都既建，社稷乃成。裁断万策，节制诸司。', '投出时，希望+1。携带期间每经过一个非战斗节点，失去时可获得一个收藏品（最多获得5个）');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (11, 1, '厉', '凡物变', 't1', '凡物之变，日夜不息。泡影无踪，唯付一笑。', '投出时，每5秒，所有敌人的移动速度+35％或-70％');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (12, 1, '厉', '北刺面', 't2', '北窗有松，其峥如怪，其枝冲面，唯有避之。', '投出时，精英及领袖敌人的移动速度+10%，在险路恶敌及岁兽残识中移动速度额外+20％');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (13, 1, '厉', '南见山', 't2', '坐北朝南，开门见山。重山叠嶂，且挡其势。', '投出时，精英及领袖敌人的防御力+15%，在险路恶敌及岁兽残识中防御力额外+35％');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (14, 1, '厉', '合乎礼', 't1', '喜宴佳宾，厚礼以赠。还礼几何，忧以忘喜。', '加入钱盒时，立即获得源石锭+30，每次投出时，源石锭-10');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (15, 1, '厉', '商路难行', 't0', '熔铸技兴，炎币一统。曰之通宝，随处可见。', '位于钱盒内时，当前节点获得纵向通路。投出时，源石锭-5');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (16, 1, '厉', '天命难违', 't0', '隔空聚物，天师妙法。祸乱自现，无处可逃。', '投出时，敌人重量-1，所有干员技能开启时较大力度将目标拖拽至自己面前');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (17, 1, '厉', '孤芳自赏', 't0', '力震山河，天师妙法。斥凶绝险，以求清净。', '投出时，敌人重量-1，所有干员技能结束时较大力度推开攻击范围内的目标');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (18, 1, '厉', '安硕鼷', 't1', '彼硕鼷兽，横行纵暴。供以好麦，无食我苗。', '投出时，击败雕伥后，额外获得票券。但雕伥最大生命值大幅提升');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (19, 1, '花', '右迁', 't1', '心系民生，时和岁丰。为官有治，便得拔擢。', '投出时，所有干员的部署费用-5');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (20, 1, '花', '备用梁', 't1', '世事繁杂，备梁以御。偶有遗躯，还之必报。', '投出时，在失与得交换遗物可获得额外收藏品');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (21, 1, '花', '大荒盛景', 't1', '落于炎北，荒僻无际。深耕苦种，乃得丰泽。', '失去时，获得一个随机收藏品。每投出一次，失去时额外获得一个收藏品（最多获得5个）');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (22, 1, '厉', '左秉烛', 't0', '少年英才，初见锋芒。贵而知事，制币为念。', '投出时，目标生命值-2，我方干员攻击力+200。每额外投出一次，我方干员攻击力额外+100');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (23, 1, '花', '录武官', 't1', '笔录百事，心解万难。触类旁通，制币为念。', '投出时，敌人每次受到伤害时，法术抗性-2');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (24, 1, '花', '得见繁花', 't1', '衡不现益，祸有行时。若得花迹，福慧将至。', '投出时，使当前已投出的通宝下次回到钱盒时变化为随机花钱。');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (25, 1, '花', '孜孜不倦', 't0', '跬步千里，聚沙成塔。稍有懈怠，再难复返。', '位于钱盒内时，每经过一个节点，获得2源石锭（下次投钱前变化为-大炎通宝）');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (26, 1, '衡', '鸿蒙开荒', 't0', '百氏从炎，避祸迁徙。两江之畔，垦墟为田。', '在界园投出时，立即获得4张票券。在岁兽残识投出时，剩余烛火+2。（下次投钱前变化为-大炎通宝）');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (27, 1, '衡', '初有文', 't1', '炎字为首，千字呼出。同文同心，百氏共荣。', '在界园投出时，生效期间可刷新节点一次。可在筹谋中升级');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (28, 1, '衡', '勤运体', 't1', '轻舞慢跑，习拳蹬腿。晨园熙攘，日日不倦。', '投出时，战斗结束后额外掉落1点目标生命值，可在筹谋中升级');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (29, 1, '衡', '钱盒底板', 't1', '旧底有裂，新底已接。严丝合缝，用料敦实。', '加入钱盒时，源石锭+2。不会被投出');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (30, 1, '花', '龙门盛景', 't1', '落于炎西，灯火不熄。惠商聚财，通联大地', '投出时，源石锭+8。失去时，消耗至多60源石锭，每消耗12源石锭，获得一个随机收藏品');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (31, 1, '花', '麟天师', 't1', '守心明性，天雷昭昭。破邪正律，制币为念。', '投出时，目标生命值+2且每场战斗获得1点临时生命值');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (32, 1, '花', '茧成绢', 't0', '熔铸技兴，炎币一统。曰之通宝，随处可见。', '投出时，每有4点源石锭，获得1点源石锭');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (33, 1, '花', '界园行', 't1', '上游岁识，下览亭园。此间之乐，没齿难忘。', '位于钱盒内时，从先行一步返回的干员带回更多票券；在界园投出时可以刷新节点且必定出现先行一步，可使用1次');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (34, 1, '花', '火上之灶', 't0', '矿以为火，城以为灶。化灾为宜，进取奇速。', '投出时，每有2点源石锭，所有我方单位的攻速+3');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (35, 1, '衡', '诡意代币', 't2', '您有需求，他有答案。若有诚意，交个朋友。', '加入钱盒时，立即获得源石锭+10。投出时，诡意行商及易与节点更易出现稀有商品且商品售价降低');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (36, 1, '衡', '触锁代币', 't2', '诡秘商贾，行销万物。以币为信，抛之即至。', '在界园投出时可以刷新节点且必定出现诡意行商，可使用1次');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (37, 1, '衡', '军屯垦', 't1', '执刃之手，挥锄如雨。良田郁郁，仓谷盈盈。', '投出时，每次经过非战斗节点，获得3点源石锭及1点希望');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (38, 1, '衡', '贵有衡', 't1', '花愿难长，厉愿艰险。唯有衡久，方得始终。', '投出时，我方干员攻击力+10％。钱盒里每有一枚衡钱，我方干员攻击力额外+10％');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (39, 1, '衡', '志欲遂', 't2', '老树开花，心顽志坚。耄儒看榜，今年中乎？', '投出时，所有我方单位的攻击速度+80，每额外投出一次，攻击速度加成效果-20（最多减少至0）');
-INSERT INTO is_coin (id, theme_id, coin_type, name, rarity, description, effect) VALUES (40, 1, '花', '烽火台', 't1', '昔时传讯，临高积薪。若见烽燧，千里驰援。', '不会被投出。离开钱盒时，获得4目标生命值、4希望及4票券');
-ALTER TABLE is_coin AUTO_INCREMENT = 41;
+-- 通宝 40 枚 + 零件 20 件（共用 is_token）
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (1, 1, 'COIN', '花', '分久必合', 't0', '百氏兴乱，神明睥睨。英杰出世，炎祚久续。', '投出时，使战斗中最后部署的干员攻击力+50％，攻击速度+50，生命值+50％，初始技力+10');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (2, 1, 'COIN', '花', '神秘商贾', 't0', '革旧之机，从新之望，非无可买，愿以何换？', '加入钱盒时，票券+4。投出时，购买道具及在失与得交换收藏品时，希望+1。（下次投钱前变化为-大炎通宝）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (3, 1, 'COIN', '厉', '移山难', 't1', '土木学子，念彼高山。移城在即，技尤不及。', '投出时，所有敌方单位防御力+2000，但每次受到伤害时防御力-100（最多叠加25次），可在筹谋中升级');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (4, 1, 'COIN', '厉', '勾吴盛景', 't2', '落于炎东，烟雨漫江。珍奇难得，巧工难寻。', '失去时，获得3个收藏品。每投出一次，使失去时获得的收藏品数量-1（最多减至0）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (5, 1, 'COIN', '厉', '南武盛景', 't3', '落于炎南，山高林险。以技傍身，以力伏患。', '投出时，敌方单位攻击力+20％。失去时，获得一个随机收藏品。携带期间每经过一场作战，失去时额外获得一个收藏品。（最多获得5个）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (6, 1, 'COIN', '厉', '一字落', 't1', '教而化之，民识俞开，无字无念，了了忘缘。', '投出时，初始的部署费用+99，费用自然回复速度降低50%');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (7, 1, 'COIN', '厉', '东缺角', 't2', '天圆地方，东缺一角。言不入耳，家宅不宁。', '投出时，精英及领袖敌人的法术抗性+10，在险路恶敌及岁兽残识中法术抗性额外+20');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (8, 1, 'COIN', '厉', '两江春', 't1', '散仙妙手，春回两江。青山有碍，心摧不弃', '投出时，所有敌人的最大生命值+50%，但受到阻挡时每秒受到5%当前生命值的法术伤害');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (9, 1, 'COIN', '厉', '人间长存', 't0', '钢铁拟心，岂能久乎。欲存于世，砥砺必行。', '投出时，干员首次被击倒不撤退，原地再部署并随机选择部署方向');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (10, 1, 'COIN', '花', '百灶盛景', 't1', '国都既建，社稷乃成。裁断万策，节制诸司。', '投出时，希望+1。携带期间每经过一个非战斗节点，失去时可获得一个收藏品（最多获得5个）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (11, 1, 'COIN', '厉', '凡物变', 't1', '凡物之变，日夜不息。泡影无踪，唯付一笑。', '投出时，每5秒，所有敌人的移动速度+35％或-70％');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (12, 1, 'COIN', '厉', '北刺面', 't2', '北窗有松，其峥如怪，其枝冲面，唯有避之。', '投出时，精英及领袖敌人的移动速度+10%，在险路恶敌及岁兽残识中移动速度额外+20％');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (13, 1, 'COIN', '厉', '南见山', 't2', '坐北朝南，开门见山。重山叠嶂，且挡其势。', '投出时，精英及领袖敌人的防御力+15%，在险路恶敌及岁兽残识中防御力额外+35％');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (14, 1, 'COIN', '厉', '合乎礼', 't1', '喜宴佳宾，厚礼以赠。还礼几何，忧以忘喜。', '加入钱盒时，立即获得源石锭+30，每次投出时，源石锭-10');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (15, 1, 'COIN', '厉', '商路难行', 't0', '熔铸技兴，炎币一统。曰之通宝，随处可见。', '位于钱盒内时，当前节点获得纵向通路。投出时，源石锭-5');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (16, 1, 'COIN', '厉', '天命难违', 't0', '隔空聚物，天师妙法。祸乱自现，无处可逃。', '投出时，敌人重量-1，所有干员技能开启时较大力度将目标拖拽至自己面前');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (17, 1, 'COIN', '厉', '孤芳自赏', 't0', '力震山河，天师妙法。斥凶绝险，以求清净。', '投出时，敌人重量-1，所有干员技能结束时较大力度推开攻击范围内的目标');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (18, 1, 'COIN', '厉', '安硕鼷', 't1', '彼硕鼷兽，横行纵暴。供以好麦，无食我苗。', '投出时，击败雕伥后，额外获得票券。但雕伥最大生命值大幅提升');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (19, 1, 'COIN', '花', '右迁', 't1', '心系民生，时和岁丰。为官有治，便得拔擢。', '投出时，所有干员的部署费用-5');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (20, 1, 'COIN', '花', '备用梁', 't1', '世事繁杂，备梁以御。偶有遗躯，还之必报。', '投出时，在失与得交换遗物可获得额外收藏品');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (21, 1, 'COIN', '花', '大荒盛景', 't1', '落于炎北，荒僻无际。深耕苦种，乃得丰泽。', '失去时，获得一个随机收藏品。每投出一次，失去时额外获得一个收藏品（最多获得5个）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (22, 1, 'COIN', '厉', '左秉烛', 't0', '少年英才，初见锋芒。贵而知事，制币为念。', '投出时，目标生命值-2，我方干员攻击力+200。每额外投出一次，我方干员攻击力额外+100');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (23, 1, 'COIN', '花', '录武官', 't1', '笔录百事，心解万难。触类旁通，制币为念。', '投出时，敌人每次受到伤害时，法术抗性-2');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (24, 1, 'COIN', '花', '得见繁花', 't1', '衡不现益，祸有行时。若得花迹，福慧将至。', '投出时，使当前已投出的通宝下次回到钱盒时变化为随机花钱。');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (25, 1, 'COIN', '花', '孜孜不倦', 't0', '跬步千里，聚沙成塔。稍有懈怠，再难复返。', '位于钱盒内时，每经过一个节点，获得2源石锭（下次投钱前变化为-大炎通宝）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (26, 1, 'COIN', '衡', '鸿蒙开荒', 't0', '百氏从炎，避祸迁徙。两江之畔，垦墟为田。', '在界园投出时，立即获得4张票券。在岁兽残识投出时，剩余烛火+2。（下次投钱前变化为-大炎通宝）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (27, 1, 'COIN', '衡', '初有文', 't1', '炎字为首，千字呼出。同文同心，百氏共荣。', '在界园投出时，生效期间可刷新节点一次。可在筹谋中升级');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (28, 1, 'COIN', '衡', '勤运体', 't1', '轻舞慢跑，习拳蹬腿。晨园熙攘，日日不倦。', '投出时，战斗结束后额外掉落1点目标生命值，可在筹谋中升级');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (29, 1, 'COIN', '衡', '钱盒底板', 't1', '旧底有裂，新底已接。严丝合缝，用料敦实。', '加入钱盒时，源石锭+2。不会被投出');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (30, 1, 'COIN', '花', '龙门盛景', 't1', '落于炎西，灯火不熄。惠商聚财，通联大地', '投出时，源石锭+8。失去时，消耗至多60源石锭，每消耗12源石锭，获得一个随机收藏品');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (31, 1, 'COIN', '花', '麟天师', 't1', '守心明性，天雷昭昭。破邪正律，制币为念。', '投出时，目标生命值+2且每场战斗获得1点临时生命值');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (32, 1, 'COIN', '花', '茧成绢', 't0', '熔铸技兴，炎币一统。曰之通宝，随处可见。', '投出时，每有4点源石锭，获得1点源石锭');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (33, 1, 'COIN', '花', '界园行', 't1', '上游岁识，下览亭园。此间之乐，没齿难忘。', '位于钱盒内时，从先行一步返回的干员带回更多票券；在界园投出时可以刷新节点且必定出现先行一步，可使用1次');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (34, 1, 'COIN', '花', '火上之灶', 't0', '矿以为火，城以为灶。化灾为宜，进取奇速。', '投出时，每有2点源石锭，所有我方单位的攻速+3');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (35, 1, 'COIN', '衡', '诡意代币', 't2', '您有需求，他有答案。若有诚意，交个朋友。', '加入钱盒时，立即获得源石锭+10。投出时，诡意行商及易与节点更易出现稀有商品且商品售价降低');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (36, 1, 'COIN', '衡', '触锁代币', 't2', '诡秘商贾，行销万物。以币为信，抛之即至。', '在界园投出时可以刷新节点且必定出现诡意行商，可使用1次');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (37, 1, 'COIN', '衡', '军屯垦', 't1', '执刃之手，挥锄如雨。良田郁郁，仓谷盈盈。', '投出时，每次经过非战斗节点，获得3点源石锭及1点希望');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (38, 1, 'COIN', '衡', '贵有衡', 't1', '花愿难长，厉愿艰险。唯有衡久，方得始终。', '投出时，我方干员攻击力+10％。钱盒里每有一枚衡钱，我方干员攻击力额外+10％');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (39, 1, 'COIN', '衡', '志欲遂', 't2', '老树开花，心顽志坚。耄儒看榜，今年中乎？', '投出时，所有我方单位的攻击速度+80，每额外投出一次，攻击速度加成效果-20（最多减少至0）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (40, 1, 'COIN', '花', '烽火台', 't1', '昔时传讯，临高积薪。若见烽燧，千里驰援。', '不会被投出。离开钱盒时，获得4目标生命值、4希望及4票券');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (41, 2, 'PART', '自然物', '种子', 't2', '它在孕育什么？', '可在秘境行商中培育并获得奖励');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (42, 2, 'PART', '自然物', '雾滚草', 't2', '在迷雾裹挟下，离大地与根系越来越远。', '每次揭示节点信息时估价+1');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (43, 2, 'PART', '自然物', '回声玉米', 't1', '每一粒甜言蜜语都清晰而饱满。', '每次招募干员时估价+3');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (44, 2, 'PART', '自然物', '霜晶树', 't1', '在阳光穿透脏腑前，展现未融的精致。', '每次完美作战后估价+4，非完美作战后自身损坏');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (45, 2, 'PART', '自然物', '多生苔藓', 't1', '爬满泥土、树木、梦想、成长。', '获得时立刻获得3个<枯苔藓球>，获得零件时估价+1');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (46, 2, 'PART', '自然物', '板藤', 't0', '抓住同类，不愿再放手。', '每次获得零件时估价+4');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (47, 2, 'PART', '自然物', '恋家果', 't0', '受称颂蒙蔽，亲手启动生命的倒计时。', '每次移动后估价-2');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (48, 2, 'PART', '加工品', '重弹簧', 't1', '延展的第一步，生命的最后一步。', '装载后能够移动至周围12格内任意节点，无需行动力，无法被携带至下一区域（可移动1次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (49, 2, 'PART', '加工品', '小八界', 't1', '不要问它为何在此，也不要问它将去何方，它只是来玩的。', '装载并使用后会被随机传送至任意非作战节点，无需行动力，无法被携带至下一区域（可移动1次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (50, 2, 'PART', '加工品', '一次性喷气背包', 't1', '抬头抓取天空的人不会回头看那被灼烧殆尽的大地。', '装载后能够移动至任意节点，无需行动力（可移动1次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (51, 2, 'PART', '加工品', '老妈妈的融雪', 't1', '一位兽主消逝前最后的愿望。', '装载后能够移动至任意非作战节点，且移动后希望+2（可移动1次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (52, 2, 'PART', '加工品', '结构性原理', 't0', '能源耗尽前，将万物载离蛮荒。', '装载后能够移动至任意节点（可移动3次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (53, 2, 'PART', '加工品', '简易遥控器', 't0', '讽刺的是，控制兽群的机械即将遥控探索者的命运。', '装载后能够移动至相邻8格内任意节点，无需行动力，且移动后行动力+3（可移动1次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (54, 2, 'PART', '加工品', '力反馈方向盘', 't0', '质量很不错，适合所有喜欢横冲直撞的人使用。', '装载后能够移动至同行或同列的任意节点（可移动2次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (55, 2, 'PART', '概念体', '白模鸟', 't2', '源石侵染前的羽翼遮蔽天空。', '装载加工品移动至作战节点时，本次战斗我方单位攻击速度+50，战斗后获得1个随机收藏品（可激活1次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (56, 2, 'PART', '概念体', '白模狗', 't2', '源石侵染前的吼声响彻大地。', '装载加工品移动至非作战节点时，获得1个随机收藏品（可激活1次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (57, 2, 'PART', '概念体', '涂装黎博利', 't1', '源石赐予了他们畅想与灵性。', '装载加工品移动至作战节点时，本次战斗我方单位攻击速度+35');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (58, 2, 'PART', '概念体', '洛伦茨之眼', 't0', '在注视的瞬间，可能性被化为确定。', '装载加工品移动至羽瞰点时，揭露全图视野（可激活1次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (59, 2, 'PART', '概念体', '白模坎诺特', 't0', '等价物的概念普及后，合作与分工成为可能。这也是文明的基石之一。', '卖出任意一件价值不低于50源石锭的自然物时，获得2个珍贵的随机收藏品（可激活1次）');
+INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (60, 2, 'PART', '概念体', '涂装坎诺特', 't1', '被剥去威胁之后，源石也不过是种一般等价物。人们又何尝不能是呢？', '装载加工品移动至安全的角落时，获得1个随机加工品');
+ALTER TABLE is_token AUTO_INCREMENT = 61;
 
 -- 事件 5 个
 INSERT INTO is_event (id, theme_id, name, event_type, description, floor_min, floor_max, repeatable) VALUES (1, 2, '制图桌', '不期而遇', NULL, 3, 5, 0);

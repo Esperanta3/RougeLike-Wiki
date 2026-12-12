@@ -6,14 +6,14 @@ import com.arknights.wiki.common.WikiDict;
 import com.arknights.wiki.dto.EditRequestSubmit;
 import com.arknights.wiki.dto.EditRequestVO;
 import com.arknights.wiki.dto.ReviewRequest;
-import com.arknights.wiki.entity.IsCoin;
+import com.arknights.wiki.entity.IsToken;
 import com.arknights.wiki.entity.IsEditRequest;
 import com.arknights.wiki.entity.IsEvent;
 import com.arknights.wiki.entity.IsRelic;
 import com.arknights.wiki.entity.IsRevision;
 import com.arknights.wiki.entity.SysUser;
 import com.arknights.wiki.entity.UserProfile;
-import com.arknights.wiki.mapper.IsCoinMapper;
+import com.arknights.wiki.mapper.IsTokenMapper;
 import com.arknights.wiki.mapper.IsEditRequestMapper;
 import com.arknights.wiki.mapper.IsEventMapper;
 import com.arknights.wiki.mapper.IsRelicMapper;
@@ -52,14 +52,14 @@ import java.util.stream.Collectors;
 public class EditRequestService {
 
     private static final Set<String> TARGET_TYPES =
-            Set.of(WikiDict.TARGET_RELIC, WikiDict.TARGET_EVENT, WikiDict.TARGET_COIN);
+            Set.of(WikiDict.TARGET_RELIC, WikiDict.TARGET_EVENT, WikiDict.TARGET_COIN, WikiDict.TARGET_PART);
     private static final Set<String> ACTIONS =
             Set.of(WikiDict.ACTION_CREATE, WikiDict.ACTION_UPDATE, WikiDict.ACTION_DELETE);
 
     private final IsEditRequestMapper requestMapper;
     private final IsRelicMapper relicMapper;
     private final IsEventMapper eventMapper;
-    private final IsCoinMapper coinMapper;
+    private final IsTokenMapper tokenMapper;
     private final IsRevisionMapper revisionMapper;
     private final SysUserMapper userMapper;
     private final UserProfileMapper profileMapper;
@@ -223,16 +223,16 @@ public class EditRequestService {
                 relicMapper.insert(relic);
                 newId = relic.getId();
                 request.setTargetName(relic.getName());
-            } else if (WikiDict.TARGET_COIN.equals(targetType)) {
-                IsCoin coin = readJson(request.getAfterJson(), IsCoin.class);
-                coin.setId(null);
-                coin.setVersion(0);
-                coin.setStatus(1);
-                coin.setCreateBy(request.getUserId());
-                coin.setUpdateBy(request.getUserId());
-                coinMapper.insert(coin);
-                newId = coin.getId();
-                request.setTargetName(coin.getName());
+            } else if (isTokenType(targetType)) {
+                IsToken token = readJson(request.getAfterJson(), IsToken.class);
+                token.setId(null);
+                token.setVersion(0);
+                token.setStatus(1);
+                token.setCreateBy(request.getUserId());
+                token.setUpdateBy(request.getUserId());
+                tokenMapper.insert(token);
+                newId = token.getId();
+                request.setTargetName(token.getName());
             } else {
                 IsEvent event = readJson(request.getAfterJson(), IsEvent.class);
                 event.setId(null);
@@ -257,8 +257,8 @@ public class EditRequestService {
         if (WikiDict.ACTION_DELETE.equals(action)) {
             if (WikiDict.TARGET_RELIC.equals(targetType)) {
                 relicMapper.deleteById(request.getTargetId());
-            } else if (WikiDict.TARGET_COIN.equals(targetType)) {
-                coinMapper.deleteById(request.getTargetId());
+            } else if (isTokenType(targetType)) {
+                tokenMapper.deleteById(request.getTargetId());
             } else {
                 eventMapper.deleteById(request.getTargetId());
             }
@@ -280,16 +280,16 @@ public class EditRequestService {
             if (rows == 0) {
                 throw BizException.conflict("藏品已被他人修改，本条申请需重新提交");
             }
-        } else if (WikiDict.TARGET_COIN.equals(targetType)) {
-            IsCoin current = coinMapper.selectById(request.getTargetId());
+        } else if (isTokenType(targetType)) {
+            IsToken current = tokenMapper.selectById(request.getTargetId());
             if (current == null) {
-                throw BizException.notFound("通宝已被删除，申请无法落库");
+                throw BizException.notFound("该条目已被删除，申请无法落库");
             }
-            IsCoin merged = merge(current, patch, IsCoin.class);
+            IsToken merged = merge(current, patch, IsToken.class);
             merged.setUpdateBy(request.getUserId());
-            int rows = coinMapper.updateById(merged);
+            int rows = tokenMapper.updateById(merged);
             if (rows == 0) {
-                throw BizException.conflict("通宝已被他人修改，本条申请需重新提交");
+                throw BizException.conflict("该条目已被他人修改，本条申请需重新提交");
             }
         } else {
             IsEvent current = eventMapper.selectById(request.getTargetId());
@@ -316,8 +316,8 @@ public class EditRequestService {
             }
             return new TargetSnapshot(relic.getName(), writeJson(relic));
         }
-        if (WikiDict.TARGET_COIN.equals(targetType)) {
-            IsCoin coin = coinMapper.selectById(targetId);
+        if (isTokenType(targetType)) {
+            IsToken coin = tokenMapper.selectById(targetId);
             if (coin == null) {
                 throw BizException.notFound("要修改的通宝不存在");
             }
@@ -332,6 +332,11 @@ public class EditRequestService {
 
     /** 目标当前快照：名称 + 完整 JSON。 */
     private record TargetSnapshot(String name, String json) {
+    }
+
+    /** 通宝与零件共用 is_token 表，审核逻辑也共用一套。 */
+    private static boolean isTokenType(String targetType) {
+        return WikiDict.TARGET_COIN.equals(targetType) || WikiDict.TARGET_PART.equals(targetType);
     }
 
     /**
@@ -355,8 +360,8 @@ public class EditRequestService {
             snapshot = request.getBeforeJson();
         } else if (WikiDict.TARGET_RELIC.equals(targetType)) {
             snapshot = writeJson(relicMapper.selectById(targetId));
-        } else if (WikiDict.TARGET_COIN.equals(targetType)) {
-            snapshot = writeJson(coinMapper.selectById(targetId));
+        } else if (isTokenType(targetType)) {
+            snapshot = writeJson(tokenMapper.selectById(targetId));
         } else {
             snapshot = writeJson(eventMapper.selectById(targetId));
         }
@@ -493,3 +498,4 @@ public class EditRequestService {
         return result;
     }
 }
+

@@ -28,8 +28,16 @@ const routes = [
       {
         path: 'coins',
         name: 'coins',
-        component: () => import('@/views/CoinPoolView.vue'),
+        component: () => import('@/views/TokenPoolView.vue'),
+        props: { kind: 'COIN' },
         meta: { title: '通宝', icon: 'Medal' }
+      },
+      {
+        path: 'parts',
+        name: 'parts',
+        component: () => import('@/views/TokenPoolView.vue'),
+        props: { kind: 'PART' },
+        meta: { title: '零件', icon: 'Box' }
       },
       {
         path: 'my-requests',

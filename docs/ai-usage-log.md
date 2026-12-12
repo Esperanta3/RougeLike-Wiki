@@ -298,7 +298,52 @@ System.out.println(enc.matches(raw, hash));   // 必须为 true
 
 ---
 
-## 记录 9 | 2026-11-25 | 种子数据说明（历史）
+## 记录 9 | 2026-12-12 | 通宝与零件合并为 is_token
+
+### 1. 问题 / 需求描述
+
+我提出："黑流树海的零件和界园的通宝是相似的，都是玩家节点行动的依据，可以按通宝的做法处理。"
+
+### 2. 我的判断
+
+零件表 5 列（名称 / 种类 / 稀有度 / 描述 / 效果），通宝表 5 列（类别 / 名称 / 稀有度 / 描述 / 效果），
+**字段完全同构**，只是类别词表不同（自然物·加工品·概念体 vs 花·厉·衡），且永不同时出现在同一主题。
+如果照搬通宝再建一张 `is_part`，会出现两张一模一样的表、两套 Service/Controller/前端页面。
+
+### 3. 落地做法
+
+改为单表 `is_token`，用 `kind`（COIN / PART）区分，类别列 `category` 由 `kind` 限定词表：
+
+```sql
+is_token(theme_id, kind, category, name, rarity, description, effect, ...)
+UNIQUE KEY (theme_id, kind, name)
+KEY (theme_id, kind, category)
+```
+
+后端一个 `TokenService` 同时服务两类；前端一个 `TokenPoolView` 组件，
+`/coins` 与 `/parts` 两条路由通过 `props: { kind }` 复用，切换路由时 watch 重新拉数据。
+
+### 4. 审核链路的兼容
+
+`is_edit_request.target_type` 新增 `PART`，与已有的 `COIN` 一起映射到 `is_token`；
+`EditRequestService` 里用一个 `isTokenType()` 判断，避免为两类再写一遍落库逻辑。
+
+### 5. 人工审查
+
+| 问题 | 处理 |
+|---|---|
+| 一开始我建议"照通宝的做法新建 is_part" | 复盘后否掉：字段同构时建两张表是重复，改为单表 + kind |
+| 合并后 `is_coin` 的 40 条数据要迁移 | 由导入脚本重新生成 `real_data.sql`，不做手工迁移 |
+| 同一组件复用于两条路由 | 加 `watch(() => props.kind)` 重新加载，否则切到零件页仍显示通宝数据 |
+
+### 6. 验证
+
+冒烟测试新增 4 项（零件总量 / 零件种类 / 零件详情 / 通宝与零件不串号）
+和 1 条零件审核链路，共 **39 项断言全部通过**。
+
+---
+
+## 记录 10 | 2026-11-25 | 种子数据说明（历史）
 
 `db/seed.sql` 早期版本中的事件名、藏品名与描述为演示用占位文本，已随真实数据接入删除。
 当前 `db/seed.sql` 只保留主题、账号与字典；业务数据全部来自 `db/source/` 下的两份真实数据表，

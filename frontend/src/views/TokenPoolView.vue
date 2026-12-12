@@ -1,9 +1,7 @@
 <template>
   <div>
-    <h2 class="wiki-page-title">通宝</h2>
-    <p class="wiki-page-desc">
-      岁末的钱盒里，每一枚通宝都写着一句旧誓。按类别与稀有度筛选，点开可看完整描述与效果。
-    </p>
+    <h2 class="wiki-page-title">{{ title }}</h2>
+    <p class="wiki-page-desc">{{ description }}</p>
 
     <div class="wiki-panel">
       <div class="wiki-filter">
@@ -11,8 +9,8 @@
           <el-option v-for="theme in themes" :key="theme.id" :label="theme.name" :value="theme.id" />
         </el-select>
 
-        <el-select v-model="query.coinType" placeholder="全部类别" clearable @change="reload">
-          <el-option v-for="type in coinTypes" :key="type" :label="type" :value="type" />
+        <el-select v-model="query.category" :placeholder="categoryLabel" clearable @change="reload">
+          <el-option v-for="item in categories" :key="item" :label="item" :value="item" />
         </el-select>
 
         <el-select v-model="query.rarity" placeholder="全部稀有度" clearable @change="reload">
@@ -32,34 +30,37 @@
         <el-button type="primary" :icon="Search" @click="reload">筛选</el-button>
         <el-button @click="resetQuery">重置</el-button>
         <el-button v-if="userStore.isAdmin" type="success" plain :icon="Plus" @click="openForm()">
-          录入通宝
+          录入{{ title }}
         </el-button>
       </div>
     </div>
 
     <div v-loading="loading" class="relic-grid">
       <div
-        v-for="coin in list"
-        :key="coin.id"
+        v-for="item in list"
+        :key="item.id"
         class="relic-card"
-        :class="`rarity-${coin.rarity || 'none'}`"
-        @click="openDetail(coin)"
+        :class="`rarity-${item.rarity || 'none'}`"
+        @click="openDetail(item)"
       >
         <div class="relic-card-head">
-          <span class="relic-card-name">{{ coin.name }}</span>
-          <span class="rarity-tag" :class="`rarity-${coin.rarity || 'none'}`">{{ coin.rarityLabel }}</span>
+          <span class="relic-card-name">{{ item.name }}</span>
+          <span class="rarity-tag" :class="`rarity-${item.rarity || 'none'}`">{{ item.rarityLabel }}</span>
         </div>
 
         <div class="relic-card-meta">
-          <span class="coin-type-tag">{{ coin.coinType }}</span>
-          <span>{{ coin.themeName }}</span>
+          <span class="token-category-tag">{{ item.category }}</span>
+          <span>{{ item.themeName }}</span>
         </div>
 
-        <div class="relic-card-effect">{{ coin.effect || '暂无效果说明' }}</div>
+        <div class="relic-card-effect">
+          <template v-if="item.effect">{{ item.effect }}</template>
+          <span v-else class="placeholder">效果待补充</span>
+        </div>
       </div>
     </div>
 
-    <el-empty v-if="!loading && list.length === 0" description="没有符合条件的通宝" />
+    <el-empty v-if="!loading && list.length === 0" :description="`没有符合条件的${title}`" />
 
     <div class="pager">
       <el-pagination
@@ -77,7 +78,7 @@
     <el-drawer v-model="detailVisible" :title="detail?.name" size="460px">
       <template v-if="detail">
         <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap">
-          <span class="coin-type-tag">{{ detail.coinType }}</span>
+          <span class="token-category-tag">{{ detail.category }}</span>
           <span class="rarity-tag" :class="`rarity-${detail.rarity || 'none'}`">{{ detail.rarityLabel }}</span>
           <el-tag size="small" effect="plain">{{ detail.themeName }}</el-tag>
           <span class="muted">v{{ detail.version }}</span>
@@ -92,14 +93,14 @@
         <div v-else class="detail-text placeholder">待补充</div>
 
         <div style="margin-top: 24px; display: flex; gap: 10px">
-          <el-button v-if="userStore.isLogin" type="primary" plain @click="submitEditRequest">提交修改申请</el-button>
+          <el-button v-if="userStore.isLogin" type="primary" plain @click="openRequest">提交修改申请</el-button>
           <el-button v-if="userStore.isAdmin" @click="openForm(detail)">编辑</el-button>
         </div>
       </template>
     </el-drawer>
 
     <!-- 用户提交修改申请 -->
-    <el-dialog v-model="requestVisible" title="提交修改申请" width="520px">
+    <el-dialog v-model="requestVisible" :title="`提交修改申请 · ${detail?.name || ''}`" width="520px">
       <el-alert
         type="info"
         :closable="false"
@@ -125,17 +126,17 @@
     </el-dialog>
 
     <!-- 管理员录入 / 编辑 -->
-    <el-dialog v-model="formVisible" :title="form.id ? '编辑通宝' : '录入通宝'" width="540px">
+    <el-dialog v-model="formVisible" :title="form.id ? `编辑${title}` : `录入${title}`" width="540px">
       <el-form :model="form" label-width="82px">
         <el-form-item label="所属主题" required>
           <el-select v-model="form.themeId" placeholder="请选择主题" style="width: 100%">
             <el-option v-for="theme in themes" :key="theme.id" :label="theme.name" :value="theme.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="类别" required>
-          <el-radio-group v-model="form.coinType">
-            <el-radio v-for="type in ['花', '厉', '衡']" :key="type" :value="type">{{ type }}</el-radio>
-          </el-radio-group>
+        <el-form-item :label="categoryLabel" required>
+          <el-select v-model="form.category" style="width: 100%" filterable allow-create default-first-option>
+            <el-option v-for="item in categories" :key="item" :label="item" :value="item" />
+          </el-select>
         </el-form-item>
         <el-form-item label="名称" required>
           <el-input v-model="form.name" maxlength="64" show-word-limit />
@@ -161,23 +162,36 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Search, Plus } from '@element-plus/icons-vue'
-import { coinApi, editRequestApi, themeApi } from '@/api'
+import { editRequestApi, themeApi, tokenApi } from '@/api'
 import { useUserStore } from '@/stores/user'
+
+const props = defineProps({
+  kind: { type: String, required: true }
+})
 
 const userStore = useUserStore()
 
+const title = computed(() => (props.kind === 'COIN' ? '通宝' : '零件'))
+const categoryLabel = computed(() => (props.kind === 'COIN' ? '通宝类别' : '零件种类'))
+const description = computed(() =>
+  props.kind === 'COIN'
+    ? '岁末钱盒里的旧誓。按类别与稀有度筛选，点开可看完整描述与效果。'
+    : '黑流树海里的残余之物。自然物、加工品与概念体，构成每一次节点行动的筹码。'
+)
+
 const themes = ref([])
-const coinTypes = ref([])
+const categories = ref([])
 const list = ref([])
 const total = ref(0)
 const loading = ref(false)
 
 const query = reactive({
+  kind: props.kind,
   themeId: null,
-  coinType: null,
+  category: null,
   rarity: null,
   keyword: '',
   page: 1,
@@ -193,19 +207,47 @@ const submitting = ref(false)
 
 const formVisible = ref(false)
 const saving = ref(false)
-const form = reactive({ id: null, version: null, themeId: null, coinType: '花', name: '', rarity: null, description: '', effect: '' })
+const form = reactive({
+  id: null,
+  version: null,
+  themeId: null,
+  kind: props.kind,
+  category: '',
+  name: '',
+  rarity: null,
+  description: '',
+  effect: ''
+})
 
 onMounted(async () => {
-  const [themeRes, typeRes] = await Promise.all([themeApi.list(), coinApi.types()])
+  const themeRes = await themeApi.list()
   themes.value = themeRes.data
-  coinTypes.value = typeRes.data
+  await loadCategories()
   await loadList()
 })
+
+// /coins 与 /parts 复用同一个组件，切换路由时要重新拉数据
+watch(
+  () => props.kind,
+  async (kind) => {
+    query.kind = kind
+    form.kind = kind
+    query.category = null
+    query.page = 1
+    await loadCategories()
+    await loadList()
+  }
+)
+
+async function loadCategories() {
+  const { data } = await tokenApi.categories(props.kind)
+  categories.value = data
+}
 
 async function loadList() {
   loading.value = true
   try {
-    const { data } = await coinApi.page(query)
+    const { data } = await tokenApi.page({ ...query, kind: props.kind })
     list.value = data.records
     total.value = data.total
   } finally {
@@ -219,17 +261,17 @@ function reload() {
 }
 
 function resetQuery() {
-  Object.assign(query, { themeId: null, coinType: null, rarity: null, keyword: '' })
+  Object.assign(query, { themeId: null, category: null, rarity: null, keyword: '' })
   reload()
 }
 
-async function openDetail(coin) {
-  const { data } = await coinApi.detail(coin.id)
+async function openDetail(item) {
+  const { data } = await tokenApi.detail(item.id)
   detail.value = data
   detailVisible.value = true
 }
 
-function submitEditRequest() {
+function openRequest() {
   requestForm.description = detail.value.description || ''
   requestForm.effect = detail.value.effect || ''
   requestForm.reason = ''
@@ -244,7 +286,7 @@ async function doSubmit() {
   submitting.value = true
   try {
     await editRequestApi.submit({
-      targetType: 'COIN',
+      targetType: props.kind,
       targetId: detail.value.id,
       action: 'UPDATE',
       after: { description: requestForm.description, effect: requestForm.effect },
@@ -257,24 +299,27 @@ async function doSubmit() {
   }
 }
 
-function openForm(coin) {
-  if (coin) {
+function openForm(item) {
+  if (item) {
     Object.assign(form, {
-      id: coin.id,
-      version: coin.version,
-      themeId: coin.themeId,
-      coinType: coin.coinType,
-      name: coin.name,
-      rarity: coin.rarity,
-      description: coin.description,
-      effect: coin.effect
+      id: item.id,
+      version: item.version,
+      themeId: item.themeId,
+      kind: item.kind,
+      category: item.category,
+      name: item.name,
+      rarity: item.rarity,
+      description: item.description,
+      effect: item.effect
     })
   } else {
+    const theme = themes.value.find((t) => t.name.includes(props.kind === 'COIN' ? '界园' : '黑流'))
     Object.assign(form, {
       id: null,
       version: null,
-      themeId: query.themeId || themes.value[0]?.id || null,
-      coinType: '花',
+      themeId: theme?.id || themes.value[0]?.id || null,
+      kind: props.kind,
+      category: categories.value[0] || '',
       name: '',
       rarity: null,
       description: '',
@@ -285,21 +330,22 @@ function openForm(coin) {
 }
 
 async function save() {
-  if (!form.name || !form.themeId || !form.coinType) {
+  if (!form.name || !form.themeId || !form.category) {
     ElMessage.warning('名称、主题、类别必填')
     return
   }
   saving.value = true
   try {
     if (form.id) {
-      await coinApi.update(form.id, { ...form })
+      await tokenApi.update(form.id, { ...form })
       ElMessage.success('已保存')
     } else {
-      await coinApi.create({ ...form })
+      await tokenApi.create({ ...form })
       ElMessage.success('已录入')
     }
     formVisible.value = false
     detailVisible.value = false
+    await loadCategories()
     await loadList()
   } finally {
     saving.value = false

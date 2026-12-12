@@ -104,20 +104,26 @@ CREATE TABLE is_relic (
 ) ENGINE = InnoDB COMMENT = '藏品表';
 
 /* -----------------------------------------------------------------------------
- * 4.1 is_coin  通宝表（岁的界园志异独有）
+ * 4.1 is_token  通宝 / 零件表
  *
- * 与 is_relic 并列挂在主题下，而不是合并成一张表：
- *   两边的「类型」语义不同——藏品的类型是品目（多元奇物/斗争之物），
- *   通宝的类型是五行属性（花/厉/衡/历）。合并会让同名列承载两种含义。
+ * 为什么通宝和零件共用一张表：
+ *   两者字段完全同构（类别 / 名称 / 稀有度 / 描述 / 效果），
+ *   只是一套类别词表属于界园（花/厉/衡），另一套属于黑流（自然物/加工品/概念体），
+ *   且永远不同时出现在同一个主题里。用 kind 区分即可，不必写两套结构和两套 CRUD。
+ *
+ * 为什么不和 is_relic 合并：
+ *   藏品有编号、行商价格、易与价格、能否交换等专属字段，
+ *   且「类型」是品目（多元奇物/斗争之物），与这里的类别语义不同。
  * -------------------------------------------------------------------------- */
-CREATE TABLE is_coin (
+CREATE TABLE is_token (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
   theme_id    BIGINT UNSIGNED NOT NULL                COMMENT '所属主题 is_theme.id',
-  coin_type   VARCHAR(8)      NOT NULL DEFAULT '花'   COMMENT '通宝类别 花/厉/衡/历',
-  name        VARCHAR(64)     NOT NULL                COMMENT '通宝名称（不含类别前缀）',
+  kind        VARCHAR(8)      NOT NULL                COMMENT 'COIN-通宝 PART-零件',
+  category    VARCHAR(16)     NOT NULL                COMMENT '类别：通宝 花/厉/衡；零件 自然物/加工品/概念体',
+  name        VARCHAR(64)     NOT NULL                COMMENT '名称（通宝不含「花-」这类前缀）',
   rarity      VARCHAR(8)      DEFAULT NULL            COMMENT '稀有度档位 t0-t3',
   description TEXT                                    COMMENT '描述',
-  effect      TEXT                                    COMMENT '效果（投出时 / 加入钱盒时 / 失去时）',
+  effect      TEXT                                    COMMENT '效果',
   status      TINYINT         NOT NULL DEFAULT 1      COMMENT '1-已发布 0-草稿',
   version     INT             NOT NULL DEFAULT 0      COMMENT '乐观锁版本号',
   create_by   BIGINT UNSIGNED DEFAULT NULL,
@@ -126,11 +132,11 @@ CREATE TABLE is_coin (
   update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deleted     TINYINT         NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
-  UNIQUE KEY uk_theme_name (theme_id, name),
-  KEY idx_type (theme_id, coin_type),
+  UNIQUE KEY uk_theme_kind_name (theme_id, kind, name),
+  KEY idx_kind_category (theme_id, kind, category),
   KEY idx_rarity (theme_id, rarity),
-  CONSTRAINT fk_coin_theme FOREIGN KEY (theme_id) REFERENCES is_theme (id)
-) ENGINE = InnoDB COMMENT = '通宝表（与 is_relic 并列）';
+  CONSTRAINT fk_token_theme FOREIGN KEY (theme_id) REFERENCES is_theme (id)
+) ENGINE = InnoDB COMMENT = '通宝/零件表（与 is_relic 并列）';
 
 /* -----------------------------------------------------------------------------
  * 5. is_event  事件节点表

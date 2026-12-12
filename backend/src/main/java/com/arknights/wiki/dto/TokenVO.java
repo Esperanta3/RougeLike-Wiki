@@ -5,16 +5,18 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 通宝展示对象。
+ * 通宝 / 零件展示对象。
  */
 @Data
-public class CoinVO {
+public class TokenVO {
 
     private Long id;
     private Long themeId;
     private String themeName;
-    /** 花 / 厉 / 衡 / 历 */
-    private String coinType;
+    /** COIN / PART */
+    private String kind;
+    /** 花 / 厉 / 衡 或 自然物 / 加工品 / 概念体 */
+    private String category;
     private String name;
     /** 稀有度档位 t0-t3，可能为空 */
     private String rarity;

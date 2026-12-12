@@ -43,9 +43,8 @@ INSERT INTO user_profile (user_id, avatar, bio, contribution_score, title, appro
  *   稀有度 t0-t3 原样存库、原样展示，不猜测其游戏内含义
  * -------------------------------------------------------------------------- */
 INSERT INTO sys_dict (dict_type, dict_code, dict_label, sort_order) VALUES
-('coin_type', '花', '花', 1),
-('coin_type', '厉', '厉', 2),
-('coin_type', '衡', '衡', 3),
+('token_kind', 'COIN', '通宝', 1),
+('token_kind', 'PART', '零件', 2),
 ('event_type', '作战', '作战', 1),
 ('event_type', '不期而遇', '不期而遇', 2),
 ('event_type', '安全屋', '安全屋', 3),

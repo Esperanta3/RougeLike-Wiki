@@ -12,15 +12,18 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 通宝 is_coin（岁的界园志异独有）。
+ * 通宝 / 零件 is_token。
  *
- * <p>与 {@link IsRelic} 并列挂在主题下，而不是合并成一张表：
- * 藏品的「类型」是品目（多元奇物/斗争之物），通宝的「类型」是五行属性（花/厉/衡/历），
- * 同名列承载两种语义，合并后查询与筛选都容易出错。</p>
+ * <p>两者字段完全同构（类别、名称、稀有度、描述、效果），只是类别词表不同：
+ * 通宝是「花/厉/衡」，零件是「自然物/加工品/概念体」。
+ * 因此共用一张表，用 {@code kind} 区分，避免两张一模一样的表各写一套 CRUD。</p>
+ *
+ * <p>与 {@link IsRelic} 分开，是因为藏品有编号、行商价格、易与价格、能否交换等
+ * 专属字段，且其「类型」是品目，与这里的类别语义不同。</p>
  */
 @Data
-@TableName("is_coin")
-public class IsCoin {
+@TableName("is_token")
+public class IsToken {
 
     @TableId(type = IdType.AUTO)
     private Long id;
@@ -28,19 +31,20 @@ public class IsCoin {
     /** 所属主题 */
     private Long themeId;
 
-    /** 通宝类别：花 / 厉 / 衡 */
-    private String coinType;
+    /** COIN-通宝 PART-零件 */
+    private String kind;
 
-    /** 通宝名称（不含「花-」这类前缀） */
+    /** 类别：通宝 花/厉/衡；零件 自然物/加工品/概念体 */
+    private String category;
+
+    /** 名称（通宝不含「花-」这类前缀） */
     private String name;
 
     /** 稀有度档位 t0-t3 */
     private String rarity;
 
-    /** 描述 */
     private String description;
 
-    /** 效果：投出时 / 加入钱盒时 / 失去时 */
     private String effect;
 
     /** 1-已发布 0-草稿 */

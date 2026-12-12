@@ -35,15 +35,15 @@ export const eventApi = {
   remove: (id) => request.delete(`/events/${id}`)
 }
 
-/** 通宝（岁的界园志异） */
-export const coinApi = {
-  page: (params) => request.get('/coins', { params }),
-  detail: (id) => request.get(`/coins/${id}`),
-  types: () => request.get('/coins/types'),
+/** 通宝 / 零件（共用 is_token，用 kind 区分） */
+export const tokenApi = {
+  page: (params) => request.get('/tokens', { params }),
+  detail: (id) => request.get(`/tokens/${id}`),
+  categories: (kind) => request.get('/tokens/categories', { params: { kind } }),
   // 管理员专用
-  create: (data) => request.post('/coins', data),
-  update: (id, data) => request.put(`/coins/${id}`, data),
-  remove: (id) => request.delete(`/coins/${id}`)
+  create: (data) => request.post('/tokens', data),
+  update: (id, data) => request.put(`/tokens/${id}`, data),
+  remove: (id) => request.delete(`/tokens/${id}`)
 }
 
 /** 修改申请 */

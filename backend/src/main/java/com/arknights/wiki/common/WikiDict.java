@@ -20,6 +20,12 @@ public final class WikiDict {
     public static final String TARGET_RELIC = "RELIC";
     public static final String TARGET_EVENT = "EVENT";
     public static final String TARGET_COIN = "COIN";
+    public static final String TARGET_PART = "PART";
+
+    /** is_token.kind：通宝 */
+    public static final String KIND_COIN = "COIN";
+    /** is_token.kind：零件 */
+    public static final String KIND_PART = "PART";
 
     public static final String ACTION_CREATE = "CREATE";
     public static final String ACTION_UPDATE = "UPDATE";
