@@ -21,6 +21,8 @@ public final class WikiDict {
     public static final String TARGET_EVENT = "EVENT";
     public static final String TARGET_COIN = "COIN";
     public static final String TARGET_PART = "PART";
+    /** 环境词条（乌托邦/实托邦/岁时），三类共用 */
+    public static final String TARGET_MODIFIER = "MODIFIER";
 
     /** is_token.kind：通宝 */
     public static final String KIND_COIN = "COIN";

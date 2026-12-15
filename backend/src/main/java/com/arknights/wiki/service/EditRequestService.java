@@ -9,6 +9,8 @@ import com.arknights.wiki.dto.ReviewRequest;
 import com.arknights.wiki.entity.IsToken;
 import com.arknights.wiki.entity.IsEditRequest;
 import com.arknights.wiki.entity.IsEvent;
+import com.arknights.wiki.entity.IsModifier;
+import com.arknights.wiki.entity.IsModifierStage;
 import com.arknights.wiki.entity.IsRelic;
 import com.arknights.wiki.entity.IsRevision;
 import com.arknights.wiki.entity.SysUser;
@@ -16,6 +18,8 @@ import com.arknights.wiki.entity.UserProfile;
 import com.arknights.wiki.mapper.IsTokenMapper;
 import com.arknights.wiki.mapper.IsEditRequestMapper;
 import com.arknights.wiki.mapper.IsEventMapper;
+import com.arknights.wiki.mapper.IsModifierMapper;
+import com.arknights.wiki.mapper.IsModifierStageMapper;
 import com.arknights.wiki.mapper.IsRelicMapper;
 import com.arknights.wiki.mapper.IsRevisionMapper;
 import com.arknights.wiki.mapper.SysUserMapper;
@@ -52,7 +56,8 @@ import java.util.stream.Collectors;
 public class EditRequestService {
 
     private static final Set<String> TARGET_TYPES =
-            Set.of(WikiDict.TARGET_RELIC, WikiDict.TARGET_EVENT, WikiDict.TARGET_COIN, WikiDict.TARGET_PART);
+            Set.of(WikiDict.TARGET_RELIC, WikiDict.TARGET_EVENT, WikiDict.TARGET_COIN,
+                    WikiDict.TARGET_PART, WikiDict.TARGET_MODIFIER);
     private static final Set<String> ACTIONS =
             Set.of(WikiDict.ACTION_CREATE, WikiDict.ACTION_UPDATE, WikiDict.ACTION_DELETE);
 
@@ -60,6 +65,8 @@ public class EditRequestService {
     private final IsRelicMapper relicMapper;
     private final IsEventMapper eventMapper;
     private final IsTokenMapper tokenMapper;
+    private final IsModifierMapper modifierMapper;
+    private final IsModifierStageMapper modifierStageMapper;
     private final IsRevisionMapper revisionMapper;
     private final SysUserMapper userMapper;
     private final UserProfileMapper profileMapper;
@@ -233,6 +240,17 @@ public class EditRequestService {
                 tokenMapper.insert(token);
                 newId = token.getId();
                 request.setTargetName(token.getName());
+            } else if (isModifierType(targetType)) {
+                IsModifier modifier = readJson(request.getAfterJson(), IsModifier.class);
+                modifier.setId(null);
+                modifier.setVersion(0);
+                modifier.setStatus(1);
+                modifier.setCreateBy(request.getUserId());
+                modifier.setUpdateBy(request.getUserId());
+                modifierMapper.insert(modifier);
+                replaceModifierStages(modifier.getId(), modifier.getStages());
+                newId = modifier.getId();
+                request.setTargetName(modifier.getName());
             } else {
                 IsEvent event = readJson(request.getAfterJson(), IsEvent.class);
                 event.setId(null);
@@ -259,6 +277,10 @@ public class EditRequestService {
                 relicMapper.deleteById(request.getTargetId());
             } else if (isTokenType(targetType)) {
                 tokenMapper.deleteById(request.getTargetId());
+            } else if (isModifierType(targetType)) {
+                modifierMapper.deleteById(request.getTargetId());
+                modifierStageMapper.delete(Wrappers.<IsModifierStage>lambdaQuery()
+                        .eq(IsModifierStage::getModifierId, request.getTargetId()));
             } else {
                 eventMapper.deleteById(request.getTargetId());
             }
@@ -290,6 +312,21 @@ public class EditRequestService {
             int rows = tokenMapper.updateById(merged);
             if (rows == 0) {
                 throw BizException.conflict("该条目已被他人修改，本条申请需重新提交");
+            }
+        } else if (isModifierType(targetType)) {
+            IsModifier current = modifierMapper.selectById(request.getTargetId());
+            if (current == null) {
+                throw BizException.notFound("词条已被删除，申请无法落库");
+            }
+            IsModifier merged = merge(current, patch, IsModifier.class);
+            merged.setUpdateBy(request.getUserId());
+            int rows = modifierMapper.updateById(merged);
+            if (rows == 0) {
+                throw BizException.conflict("词条已被他人修改，本条申请需重新提交");
+            }
+            // 阶段列表整体替换（delete+insert），阶段顺序由提交的数组顺序决定
+            if (merged.getStages() != null) {
+                replaceModifierStages(merged.getId(), merged.getStages());
             }
         } else {
             IsEvent current = eventMapper.selectById(request.getTargetId());
@@ -323,6 +360,13 @@ public class EditRequestService {
             }
             return new TargetSnapshot(coin.getName(), writeJson(coin));
         }
+        if (isModifierType(targetType)) {
+            IsModifier modifier = loadModifierWithStages(targetId);
+            if (modifier == null) {
+                throw BizException.notFound("要修改的词条不存在");
+            }
+            return new TargetSnapshot(modifier.getName(), writeJson(modifier));
+        }
         IsEvent event = eventMapper.selectById(targetId);
         if (event == null) {
             throw BizException.notFound("要修改的事件不存在");
@@ -337,6 +381,42 @@ public class EditRequestService {
     /** 通宝与零件共用 is_token 表，审核逻辑也共用一套。 */
     private static boolean isTokenType(String targetType) {
         return WikiDict.TARGET_COIN.equals(targetType) || WikiDict.TARGET_PART.equals(targetType);
+    }
+
+    /** 环境词条（乌托邦/实托邦/岁时）共用 is_modifier 表。 */
+    private static boolean isModifierType(String targetType) {
+        return WikiDict.TARGET_MODIFIER.equals(targetType);
+    }
+
+    /** 读取词条及其阶段效果，用于生成 before/after 快照。 */
+    private IsModifier loadModifierWithStages(Long modifierId) {
+        IsModifier modifier = modifierMapper.selectById(modifierId);
+        if (modifier == null) {
+            return null;
+        }
+        modifier.setStages(modifierStageMapper.selectList(Wrappers.<IsModifierStage>lambdaQuery()
+                .eq(IsModifierStage::getModifierId, modifierId)
+                .orderByAsc(IsModifierStage::getStageOrder)));
+        return modifier;
+    }
+
+    /**
+     * 整体替换阶段列表：先删后插，顺序按数组顺序重排，避免 stage_order 唯一键冲突。
+     */
+    private void replaceModifierStages(Long modifierId, List<IsModifierStage> stages) {
+        modifierStageMapper.delete(Wrappers.<IsModifierStage>lambdaQuery()
+                .eq(IsModifierStage::getModifierId, modifierId));
+        if (stages == null) {
+            return;
+        }
+        int order = 0;
+        for (IsModifierStage stage : stages) {
+            order += 1;
+            stage.setId(null);
+            stage.setModifierId(modifierId);
+            stage.setStageOrder(order);
+            modifierStageMapper.insert(stage);
+        }
     }
 
     /**
@@ -362,6 +442,8 @@ public class EditRequestService {
             snapshot = writeJson(relicMapper.selectById(targetId));
         } else if (isTokenType(targetType)) {
             snapshot = writeJson(tokenMapper.selectById(targetId));
+        } else if (isModifierType(targetType)) {
+            snapshot = writeJson(loadModifierWithStages(targetId));
         } else {
             snapshot = writeJson(eventMapper.selectById(targetId));
         }

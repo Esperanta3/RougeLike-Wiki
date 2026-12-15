@@ -32,7 +32,7 @@
         <el-table-column prop="targetName" label="目标" min-width="140" />
         <el-table-column label="类型" width="90">
           <template #default="{ row }">
-            {{ { RELIC: '藏品', EVENT: '事件', COIN: '通宝' }[row.targetType] || row.targetType }}
+            {{ { RELIC: '藏品', EVENT: '事件', COIN: '通宝', PART: '零件', MODIFIER: '词条' }[row.targetType] || row.targetType }}
           </template>
         </el-table-column>
         <el-table-column label="操作" width="80">

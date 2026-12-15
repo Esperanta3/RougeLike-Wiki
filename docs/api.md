@@ -154,7 +154,45 @@
 
 ---
 
-## 6. 修改申请 `/edit-requests`
+## 6. 环境词条 `/modifiers`（乌托邦 / 实托邦 / 岁时）
+
+| 方法 | 路径 | 说明 | 权限 |
+|---|---|---|---|
+| GET | `/modifiers` | 分页 + 筛选（`kind` 必带） | 公开 |
+| GET | `/modifiers/{id}` | 详情（含阶段效果） | 公开 |
+| POST | `/modifiers` | 新增（可带 `stages`） | 🛡 ADMIN |
+| PUT | `/modifiers/{id}` | 修改（乐观锁；`stages` 为 null 则不调整） | 🛡 ADMIN |
+| DELETE | `/modifiers/{id}` | 逻辑删除 | 🛡 ADMIN |
+
+`kind` 取值与阶段：
+
+| kind | 名称 | 阶段 |
+|---|---|---|
+| `UTOPIA` | 乌托邦 | 效果（1 个） |
+| `DYSTOPIA` | 实托邦 | 早期 / 中期 / 晚期 |
+| `SHISUI` | 岁时 | 朦胧 / 真切 / 入髓 / 醒觉 |
+
+**GET /modifiers/{id} 响应 data（节选）**
+
+```json
+{
+  "id": 19, "themeId": 2, "kind": "DYSTOPIA", "name": "黑流地脉",
+  "description": "黑流的视线无处不在。",
+  "stages": [
+    { "stageOrder": 1, "stageName": "早期", "effect": "……攻击+10%，生命+10%" },
+    { "stageOrder": 2, "stageName": "中期", "effect": "……攻击+20%，生命+20%" },
+    { "stageOrder": 3, "stageName": "晚期", "effect": "……攻击+30%，生命+30%" }
+  ]
+}
+```
+
+> 三类词条统一为 `is_modifier`（主表）+ `is_modifier_stage`（1:N 阶段子表），
+> 阶段名取自源表表头，新增一类词条只需加数据、不用改模型。
+> 修改申请中环境词条的 `targetType` 为 `MODIFIER`。
+
+---
+
+## 7. 修改申请 `/edit-requests`
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
@@ -196,7 +234,7 @@
 
 ---
 
-## 7. 个人中心 `/profile`
+## 8. 个人中心 `/profile`
 
 | 方法 | 路径 | 说明 | 权限 |
 |---|---|---|---|
@@ -205,7 +243,7 @@
 
 ---
 
-## 8. 错误示例
+## 9. 错误示例
 
 ```json
 { "code": 409, "message": "该藏品已被他人修改，请刷新后重新编辑", "data": null }

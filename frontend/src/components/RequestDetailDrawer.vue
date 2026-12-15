@@ -70,10 +70,11 @@ const FIELD_LABELS = {
   floorMin: '层数下限',
   floorMax: '层数上限',
   repeatable: '能否重复',
-  coinType: '通宝类别'
+  coinType: '通宝类别',
+  stages: '阶段效果'
 }
 
-const TARGET_LABELS = { RELIC: '藏品', EVENT: '事件', COIN: '通宝' }
+const TARGET_LABELS = { RELIC: '藏品', EVENT: '事件', COIN: '通宝', PART: '零件', MODIFIER: '词条' }
 
 const targetLabel = computed(() => TARGET_LABELS[props.request?.targetType] || '数据')
 
@@ -113,19 +114,29 @@ const diffs = computed(() => {
     if (!FIELD_LABELS[key]) {
       continue
     }
-    const oldValue = before[key]
-    const newValue = after[key]
-    if (String(oldValue ?? '') === String(newValue ?? '')) {
+    const beforeText = formatValue(key, before[key])
+    const afterText = formatValue(key, after[key])
+    if (JSON.stringify(beforeText) === JSON.stringify(afterText)) {
       continue
     }
     result.push({
       field: FIELD_LABELS[key],
-      before: oldValue ?? '（空）',
-      after: newValue ?? '（空）'
+      before: beforeText ?? '（空）',
+      after: afterText ?? '（空）'
     })
   }
   return result
 })
+
+// 阶段效果是一个数组，直接 String() 会变成 [object Object]，这里转成逐行文本
+function formatValue(field, value) {
+  if (field === 'stages' && Array.isArray(value)) {
+    return value
+      .map((stage, index) => `${stage.stageOrder ?? index + 1}. ${stage.stageName || ''}：${stage.effect || ''}`)
+      .join('\n')
+  }
+  return value
+}
 </script>
 
 <style scoped>

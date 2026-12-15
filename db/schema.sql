@@ -162,6 +162,48 @@ CREATE TABLE is_token (
 ) ENGINE = InnoDB COMMENT = '通宝/零件表（与 is_relic 并列）';
 
 /* -----------------------------------------------------------------------------
+ * 4.2 is_modifier  主题环境词条表（乌托邦 / 实托邦 / 岁时）
+ * -------------------------------------------------------------------------- */
+CREATE TABLE is_modifier (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  theme_id    BIGINT UNSIGNED NOT NULL                COMMENT '所属主题 is_theme.id',
+  kind        VARCHAR(16)     NOT NULL                COMMENT 'UTOPIA-乌托邦 DYSTOPIA-实托邦 SHISUI-岁时',
+  name        VARCHAR(64)     NOT NULL                COMMENT '名称',
+  description TEXT                                    COMMENT '描述',
+  status      TINYINT         NOT NULL DEFAULT 1      COMMENT '1-已发布 0-草稿',
+  version     INT             NOT NULL DEFAULT 0      COMMENT '乐观锁版本号',
+  create_by   BIGINT UNSIGNED DEFAULT NULL,
+  update_by   BIGINT UNSIGNED DEFAULT NULL,
+  create_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted     TINYINT         NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_theme_kind_name (theme_id, kind, name),
+  KEY idx_theme_kind (theme_id, kind),
+  CONSTRAINT fk_modifier_theme FOREIGN KEY (theme_id) REFERENCES is_theme (id)
+) ENGINE = InnoDB COMMENT = '主题环境词条表（乌托邦/实托邦/岁时）';
+
+/* -----------------------------------------------------------------------------
+ * 4.3 is_modifier_stage  词条阶段效果表（is_modifier 1:N）
+ *
+ * 乌托邦只有一个「效果」，实托邦分早期/中期/晚期，岁时分朦胧/真切/入髓/醒觉。
+ * 统一成阶段子表后，三类词条用同一个模型，前端也只需一套渲染。
+ * -------------------------------------------------------------------------- */
+CREATE TABLE is_modifier_stage (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  modifier_id BIGINT UNSIGNED NOT NULL                COMMENT '所属词条 is_modifier.id',
+  stage_order INT             NOT NULL DEFAULT 1      COMMENT '阶段顺序，从 1 开始',
+  stage_name  VARCHAR(16)     NOT NULL                COMMENT '阶段名称：效果 / 早期·中期·晚期 / 朦胧·真切·入髓·醒觉',
+  effect      TEXT                                    COMMENT '该阶段效果',
+  create_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_modifier_stage (modifier_id, stage_order),
+  KEY idx_modifier (modifier_id),
+  CONSTRAINT fk_stage_modifier FOREIGN KEY (modifier_id) REFERENCES is_modifier (id) ON DELETE CASCADE
+) ENGINE = InnoDB COMMENT = '词条阶段效果表（is_modifier 1:N）';
+
+/* -----------------------------------------------------------------------------
  * 5. is_event  事件节点表
  * -------------------------------------------------------------------------- */
 CREATE TABLE is_event (

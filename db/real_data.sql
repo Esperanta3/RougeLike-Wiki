@@ -2,6 +2,7 @@
  *  真实业务数据（由 scripts/import_xlsx.py 生成，请勿手改）
  *  来源：藏品的黑流树海 / 岁的界园志异 两份数据表
  *  藏品 390 件 / 通宝 40 枚 / 零件 20 件 / 事件 5 个
+ *  环境词条 30 条（乌托邦 8 / 实托邦 10 / 岁时 12）
  * ============================================================ */
 USE arknights_wiki;
 
@@ -14,6 +15,8 @@ TRUNCATE TABLE is_event_option;
 TRUNCATE TABLE is_event;
 TRUNCATE TABLE is_relic;
 TRUNCATE TABLE is_token;
+TRUNCATE TABLE is_modifier_stage;
+TRUNCATE TABLE is_modifier;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- 藏品 390 件
@@ -471,6 +474,126 @@ INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, e
 INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (59, 2, 'PART', '概念体', '白模坎诺特', 't0', '等价物的概念普及后，合作与分工成为可能。这也是文明的基石之一。', '卖出任意一件价值不低于50源石锭的自然物时，获得2个珍贵的随机收藏品（可激活1次）');
 INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (60, 2, 'PART', '概念体', '涂装坎诺特', 't1', '被剥去威胁之后，源石也不过是种一般等价物。人们又何尝不能是呢？', '装载加工品移动至安全的角落时，获得1个随机加工品');
 ALTER TABLE is_token AUTO_INCREMENT = 61;
+
+-- 环境词条 30 条（乌托邦/实托邦/岁时）
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (1, 2, 'UTOPIA', '巨人摇篮', '外面怎么会有大地？');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (1, 1, 1, '效果', '我方攻击力提升，但对较远的敌人造成的伤害降低');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (2, 2, 'UTOPIA', '迪斯科狂热', '肢体将死去的语言紧紧搂在怀中');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (2, 2, 1, '效果', '我方干员技力需求降低，技能结束后向周围随机移动');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (3, 2, 'UTOPIA', '已知浩劫', '滴答，滴答，滴答——');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (3, 3, 1, '效果', '敌人和我方每秒损失生命');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (4, 2, 'UTOPIA', '孤立石林', '同类即地狱');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (4, 4, 1, '效果', '我方攻击范围内存在我方干员时攻速+30，否则攻速-50');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (5, 2, 'UTOPIA', '未亡者遗怨', '那些被践踏的文明至今都没有忘记仇恨');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (5, 5, 1, '效果', '生成更多“居民”的恶意');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (6, 2, 'UTOPIA', '消耗螺旋', '败者亡命，胜者剥离，究竟谁在获益？');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (6, 6, 1, '效果', '每名干员仅可在一场狭路相逢中出战');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (7, 2, 'UTOPIA', '换心联结', '平凡的珍贵令我们不再孤独。');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (7, 7, 1, '效果', '每完成一个失与得节点，获得5源石锭');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (8, 2, 'UTOPIA', '全知者盲区', '当惰性知识遇见活性大地。');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (8, 8, 1, '效果', '每次移动后，刷新其余未经过节点');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (9, 2, 'DYSTOPIA', '黑流地脉', '黑流的视线无处不在。');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (9, 9, 1, '早期', '关卡中出现额外的猎犬proto，敌方攻击+10%，生命+10%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (10, 9, 2, '中期', '关卡中出现额外的猎犬proto，敌方攻击+20%，生命+20%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (11, 9, 3, '晚期', '关卡中出现更多额外的猎犬proto，敌方攻击+30%，生命+30%');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (10, 2, 'DYSTOPIA', '倾斜沙丘', '斜坡上的沙砾只有一个去处。');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (12, 10, 1, '早期', '场上出现随机方向的沙尘暴，部署方向与沙尘暴方向不同的干员攻击力降低20%，干员可以为其他干员挡住沙尘暴，敌方移速-15%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (13, 10, 2, '中期', '场上出现随机方向的沙尘暴，部署方向与沙尘暴方向不同的干员攻击力降低35%，干员可以为其他干员挡住沙尘暴，敌方移速-15%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (14, 10, 3, '晚期', '场上出现随机方向的沙尘暴，部署方向与沙尘暴方向不同的干员攻击力降低50%，干员可以为其他干员挡住沙尘暴，敌方移速-15%');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (11, 2, 'DYSTOPIA', '去温栏', '诸位要谨记，温度是罪孽的侍者，它让我们融化，它让我们满是缺陷。');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (15, 11, 1, '早期', '我方单位部署时冻结5秒，每60秒为全体单位施加15秒寒冷');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (16, 11, 2, '中期', '我方单位部署时冻结10秒，每45秒为全体单位施加15秒寒冷');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (17, 11, 3, '晚期', '我方单位部署时冻结15秒，每30秒为全体单位施加15秒寒冷');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (12, 2, 'DYSTOPIA', '微型胶囊', '如果变得再微不足道些，源石是不是就会宽恕我们？');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (18, 12, 1, '早期', '我方单位受到的物理伤害提高25%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (19, 12, 2, '中期', '我方单位受到的物理伤害提高40%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (20, 12, 3, '晚期', '我方单位受到的物理伤害提高70%');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (13, 2, 'DYSTOPIA', '储藏室', '根据计划，现在需要将此处堆满。');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (21, 13, 1, '早期', '零件售出价值-10%，诡意行商和秘境行商内商品栏位-1');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (22, 13, 2, '中期', '零件售出价值-30%，诡意行商和秘境行商内商品栏位-2');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (23, 13, 3, '晚期', '零件售出价值-50%，诡意行商和秘境行商内商品栏位-3');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (14, 2, 'DYSTOPIA', '易碎同盟', '撕下最后一层提防，对死亡的恐惧便能让我们依偎在一起。');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (24, 14, 1, '早期', '我方单位部署后损失30%生命值（每个单位退场前只会生效一次）');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (25, 14, 2, '中期', '我方单位部署后损失50%生命值（每个单位退场前只会生效一次）');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (26, 14, 3, '晚期', '我方单位部署后损失70%生命值（每个单位退场前只会生效一次）');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (15, 2, 'DYSTOPIA', '停止点', '*数据归零*');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (27, 15, 1, '早期', '费用自然回复效率-20%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (28, 15, 2, '中期', '费用自然回复效率-25%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (29, 15, 3, '晚期', '费用自然回复效率-40%');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (16, 2, 'DYSTOPIA', '希望的沃土', '没有混乱与流血，一切都茁壮成长，欣欣向荣，它本该如此。');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (30, 16, 1, '早期', '我方单位攻击+15%，生命+20%，战斗胜利后获得随机零件');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (31, 16, 2, '中期', '我方单位攻击+15%，生命+20%，战斗胜利后获得随机零件');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (32, 16, 3, '晚期', '我方单位攻击+20%，生命+30%，战斗胜利后获得随机零件');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (17, 2, 'DYSTOPIA', '弥散虚雾', '一千种词汇在描述，一万种方法在修饰，唯独确定被抛在了脑后。');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (33, 17, 1, '早期', '无法揭示已连通的节点信息');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (34, 17, 2, '中期', '无法揭示已连通的节点信息');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (35, 17, 3, '晚期', '无法揭示已连通的节点信息');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (18, 2, 'DYSTOPIA', '美丽新大地', '还没有一把钥匙能打开这扇窗。');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (36, 18, 1, '早期', '战场上我方形象不再可见');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (37, 18, 2, '中期', '战场上我方形象不再可见');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (38, 18, 3, '晚期', '战场上我方形象不再可见');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (19, 1, 'SHISUI', '子武', '敬刻一道破勇力 入时者畏惧退避');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (39, 19, 1, '朦胧', '我方干员部署时，有10%概率最大生命值-20%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (40, 19, 2, '真切', '我方干员部署时，有10%概率最大生命值-30%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (41, 19, 3, '入髓', '我方干员部署时，有10%概率最大生命值-40%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (42, 19, 4, '醒觉', '【伺烛客】生命值 +10%');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (20, 1, 'SHISUI', '丑谋', '敬刻二思算八方 入时者移步尽失');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (43, 20, 1, '朦胧', '每进入一个非战斗节点，有10%目标生命值-1');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (44, 20, 2, '真切', '每进入一个非战斗节点，有 10% 概率希望、目标生命值 -1');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (45, 20, 3, '入髓', '每进入一个非战斗节点，有 20% 概率希望、目标生命值 -1');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (46, 20, 4, '醒觉', '每场战斗获得 1 点临时目标生命值');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (21, 1, 'SHISUI', '寅诗', '敬刻三白日逍遥 入时者所思非人');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (47, 21, 1, '朦胧', '所有敌人对非秉烛状态干员造成 10% 额外伤害');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (48, 21, 2, '真切', '所有敌人对非秉烛状态干员造成 15% 额外伤害');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (49, 21, 3, '入髓', '所有敌人对非秉烛状态干员造成 25% 额外伤害');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (50, 21, 4, '醒觉', '【伺烛客】攻击力 +10%');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (22, 1, 'SHISUI', '卯律', '敬刻四天音传法 入时者难逾规矩');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (51, 22, 1, '朦胧', '所有我方单位造成伤害后有 0.5% 概率晕眩 0.5 秒');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (52, 22, 2, '真切', '所有我方单位造成伤害后有 1% 概率晕眩 0.5 秒');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (53, 22, 3, '入髓', '所有我方单位造成伤害后有 1% 概率晕眩 1 秒');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (54, 22, 4, '醒觉', '所有我方干员对每个敌方造成首次伤害时还会使敌方晕眩 1 秒');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (23, 1, 'SHISUI', '辰■', '敬刻授■解■ 入时者不分■■');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (55, 23, 1, '朦胧', '所有干员形象不可见');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (56, 23, 2, '真切', '所有干员形象不可见');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (57, 23, 3, '入髓', '所有干员形象不可见');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (58, 23, 4, '醒觉', '所有干员形象不可见，初始部署费用 +3');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (24, 1, 'SHISUI', '巳农', '敬刻六谷稻丰足 入时者朴食多餐');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (59, 24, 1, '朦胧', '干员部署费用 +2');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (60, 24, 2, '真切', '干员部署费用 +3');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (61, 24, 3, '入髓', '干员部署费用 +4');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (62, 24, 4, '醒觉', '首位干员部署费用 -6');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (25, 1, 'SHISUI', '午商', '敬刻七长绢聚富 入时者不知财数');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (63, 25, 1, '朦胧', '诡意行商较为稀有的商品售价提升 25%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (64, 25, 2, '真切', '诡意行商商品售价提升 25%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (65, 25, 3, '入髓', '诡意行商商品售价提升 25%，较为稀有的商品售价提升 50%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (66, 25, 4, '醒觉', '诡意行商及易与有概率随机一件商品售价降低 100%');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (26, 1, 'SHISUI', '未建', '敬刻八筑巧藏珍 入时者流连难返');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (67, 26, 1, '朦胧', '所有我方干员部署时，流失 10% 最大技力值');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (68, 26, 2, '真切', '所有我方干员部署时，流失 20% 最大技力值');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (69, 26, 3, '入髓', '所有我方干员部署时，流失 30% 最大技力值');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (70, 26, 4, '醒觉', '所有我方干员技力消耗 -5%');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (27, 1, 'SHISUI', '申铸', '敬刻九铸金熔火 入时者得见其妙');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (71, 27, 1, '朦胧', '所有【化物】敌人生命值、攻击力 +10%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (72, 27, 2, '真切', '所有【化物】敌人生命值、攻击力 +20%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (73, 27, 3, '入髓', '所有【化物】敌人生命值、攻击力 +30%');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (74, 27, 4, '醒觉', '【化物】敌人攻击力 -5%');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (28, 1, 'SHISUI', '酉疗', '敬刻十抚伤愈痕 入时者以眠抗害');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (75, 28, 1, '朦胧', '所有敌方受到伤害后，有 1% 概率陷入【沉睡】5 秒');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (76, 28, 2, '真切', '所有敌方受到伤害后，有 1% 概率陷入【沉睡】5 秒');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (77, 28, 3, '入髓', '所有敌方受到伤害后，有 1% 概率陷入【沉睡】5 秒');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (78, 28, 4, '醒觉', '所有敌方受到伤害后，有1%概率陷入【沉睡】5 秒，所有敌方受到的伤害+5%');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (29, 1, 'SHISUI', '戌绘', '敬刻十一卷生花 入时者皆赏便符');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (79, 29, 1, '朦胧', '随机一个职业的干员首次部署后立即受到便符附着');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (80, 29, 2, '真切', '随机两个职业的干员首次部署后立即受到便符附着');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (81, 29, 3, '入髓', '随机三个职业的干员首次部署后立即受到便符附着');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (82, 29, 4, '醒觉', '所有【化物】敌人每秒受到 1 点伤害');
+INSERT INTO is_modifier (id, theme_id, kind, name, description) VALUES (30, 1, 'SHISUI', '亥食', '敬刻九铸金熔火 入时者得见其妙');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (83, 30, 1, '朦胧', '场上每有一个岁阵营干员，所有岁阵营干员每 4 秒回复一点技力');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (84, 30, 2, '真切', '场上每有一个岁阵营干员，所有岁阵营干员每 3 秒回复一点技力');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (85, 30, 3, '入髓', '场上每有一个岁阵营干员，所有岁阵营干员每 2 秒回复一点技力');
+INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) VALUES (86, 30, 4, '醒觉', '场上每有一个岁阵营干员，所有干员每 3 秒回复一点技力');
+ALTER TABLE is_modifier AUTO_INCREMENT = 31;
+ALTER TABLE is_modifier_stage AUTO_INCREMENT = 87;
 
 -- 事件 5 个
 INSERT INTO is_event (id, theme_id, name, event_type, description, floor_min, floor_max, repeatable) VALUES (1, 2, '制图桌', '不期而遇', NULL, 3, 5, 0);

@@ -47,6 +47,16 @@ export const tokenApi = {
   remove: (id) => request.delete(`/tokens/${id}`)
 }
 
+/** 环境词条（乌托邦 / 实托邦 / 岁时，带阶段效果） */
+export const modifierApi = {
+  page: (params) => request.get('/modifiers', { params }),
+  detail: (id) => request.get(`/modifiers/${id}`),
+  // 管理员专用
+  create: (data) => request.post('/modifiers', data),
+  update: (id, data) => request.put(`/modifiers/${id}`, data),
+  remove: (id) => request.delete(`/modifiers/${id}`)
+}
+
 /** 修改申请 */
 export const editRequestApi = {
   submit: (data) => request.post('/edit-requests', data),

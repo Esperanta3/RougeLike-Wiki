@@ -3,11 +3,13 @@ package com.arknights.wiki.service;
 import com.arknights.wiki.dto.ThemeModuleVO;
 import com.arknights.wiki.dto.ThemeVO;
 import com.arknights.wiki.entity.IsEvent;
+import com.arknights.wiki.entity.IsModifier;
 import com.arknights.wiki.entity.IsRelic;
 import com.arknights.wiki.entity.IsTheme;
 import com.arknights.wiki.entity.IsThemeModule;
 import com.arknights.wiki.entity.IsToken;
 import com.arknights.wiki.mapper.IsEventMapper;
+import com.arknights.wiki.mapper.IsModifierMapper;
 import com.arknights.wiki.mapper.IsRelicMapper;
 import com.arknights.wiki.mapper.IsThemeMapper;
 import com.arknights.wiki.mapper.IsThemeModuleMapper;
@@ -38,6 +40,7 @@ public class ThemeService {
     private final IsRelicMapper relicMapper;
     private final IsEventMapper eventMapper;
     private final IsTokenMapper tokenMapper;
+    private final IsModifierMapper modifierMapper;
 
     /**
      * 全部开放中的主题，按 sortOrder 升序。
@@ -137,6 +140,10 @@ public class ThemeService {
                     .eq(IsToken::getThemeId, themeId)
                     .eq(IsToken::getKind, WikiDict.KIND_PART)
                     .eq(IsToken::getStatus, 1));
+            case "UTOPIA", "DYSTOPIA", "SHISUI" -> modifierMapper.selectCount(Wrappers.<IsModifier>lambdaQuery()
+                    .eq(IsModifier::getThemeId, themeId)
+                    .eq(IsModifier::getKind, moduleCode)
+                    .eq(IsModifier::getStatus, 1));
             default -> null;
         };
     }

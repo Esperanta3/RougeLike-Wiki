@@ -80,12 +80,36 @@ def main():
     relic_module = next(m for m in theme_jy["data"]["modules"] if m["code"] == "RELIC")
     check("模块条目数准确", relic_module["count"] == 294, f'收藏品 {relic_module["count"]} 件')
     shisui = next(m for m in theme_jy["data"]["modules"] if m["code"] == "SHISUI")
-    check("未接入的模块标记为 disabled", shisui["enabled"] is False)
+    check("岁时条目数准确", shisui["count"] == 12, f'岁时 {shisui["count"]} 条')
 
     theme_bl = call("GET", "/themes/2")
     codes_bl = [m["code"] for m in theme_bl["data"]["modules"]]
     check("黑流的模块由数据决定",
           codes_bl == ["RELIC", "EVENT", "PART", "UTOPIA", "DYSTOPIA"], "、".join(codes_bl))
+    check("乌托邦/实托邦条目数准确",
+          next(m for m in theme_bl["data"]["modules"] if m["code"] == "UTOPIA")["count"] == 8
+          and next(m for m in theme_bl["data"]["modules"] if m["code"] == "DYSTOPIA")["count"] == 10)
+
+    print("\n== 词条（乌托邦 / 实托邦 / 岁时）==")
+    utopia = call("GET", "/modifiers?kind=UTOPIA")
+    check("乌托邦总量", utopia["code"] == 200 and utopia["data"]["total"] == 8,
+          f'{utopia["data"]["total"]} 条')
+    check("乌托邦为单阶段", len(utopia["data"]["records"][0]["stages"]) == 1,
+          utopia["data"]["records"][0]["stages"][0]["stageName"])
+
+    dystopia = call("GET", "/modifiers?kind=DYSTOPIA")
+    check("实托邦总量", dystopia["code"] == 200 and dystopia["data"]["total"] == 10,
+          f'{dystopia["data"]["total"]} 条')
+    stage_names = [s["stageName"] for s in dystopia["data"]["records"][0]["stages"]]
+    check("实托邦阶段为 早期/中期/晚期", stage_names == ["早期", "中期", "晚期"], "、".join(stage_names))
+
+    shisui_list = call("GET", "/modifiers?kind=SHISUI")
+    check("岁时总量", shisui_list["code"] == 200 and shisui_list["data"]["total"] == 12,
+          f'{shisui_list["data"]["total"]} 条')
+    shisui_stages = [s["stageName"] for s in shisui_list["data"]["records"][0]["stages"]]
+    check("岁时阶段为 朦胧/真切/入髓/醒觉",
+          shisui_stages == ["朦胧", "真切", "入髓", "醒觉"], "、".join(shisui_stages))
+    modifier_id = shisui_list["data"]["records"][0]["id"]
 
     relics = call("GET", "/relics?size=1")
     check("藏品池总量", relics["code"] == 200 and relics["data"]["total"] == 390,
@@ -261,6 +285,71 @@ def main():
 
     revisions = call("GET", f"/edit-requests/revisions?targetType=PART&targetId={part_id}")
     check("零件生成了独立版本快照", revisions["code"] == 200 and len(revisions["data"]) == 1)
+
+    print("\n== 6. 环境词条修改申请 → 审核落库 ==")
+    mod_before = call("GET", f"/modifiers/{modifier_id}")
+    old_stages = mod_before["data"]["stages"]
+    new_stages = [
+        {
+            "stageOrder": s["stageOrder"],
+            "stageName": s["stageName"],
+            "effect": (s["effect"] or "") + ("（冒烟测试）" if i == 0 else ""),
+        }
+        for i, s in enumerate(old_stages)
+    ]
+    mod_submitted = call("POST", "/edit-requests", {
+        "targetType": "MODIFIER",
+        "targetId": modifier_id,
+        "action": "UPDATE",
+        "after": {
+            "description": (mod_before["data"]["description"] or "") + "（冒烟测试补充）",
+            "stages": new_stages,
+        },
+        "reason": "冒烟测试：验证词条与阶段效果审核落库"
+    }, token=user_token)
+    check("提交词条修改申请", mod_submitted["code"] == 200, f'申请 id={mod_submitted.get("data")}')
+
+    mod_review = call("POST", f'/edit-requests/{mod_submitted["data"]}/review',
+                      {"approved": True, "comment": "词条通过"}, token=admin_token)
+    check("词条审核通过", mod_review["code"] == 200, mod_review["message"])
+
+    mod_after = call("GET", f"/modifiers/{modifier_id}")
+    check("词条修改已落库", "（冒烟测试补充）" in (mod_after["data"]["description"] or ""))
+    check("阶段效果已落库", "（冒烟测试）" in (mod_after["data"]["stages"][0]["effect"] or ""))
+    check("阶段数量未丢失", len(mod_after["data"]["stages"]) == len(old_stages),
+          f'{len(old_stages)} 个阶段')
+    check("词条版本号 +1", mod_after["data"]["version"] == mod_before["data"]["version"] + 1)
+
+    mod_revisions = call("GET", f"/edit-requests/revisions?targetType=MODIFIER&targetId={modifier_id}")
+    check("词条版本快照包含阶段效果",
+          mod_revisions["code"] == 200 and len(mod_revisions["data"]) == 1
+          and '"stages"' in mod_revisions["data"][0]["snapshotJson"])
+
+    print("\n== 7. 环境词条管理员 CRUD ==")
+    created = call("POST", "/modifiers", {
+        "themeId": 2,
+        "kind": "UTOPIA",
+        "name": "冒烟测试词条",
+        "description": "临时数据",
+        "stages": [{"stageName": "效果", "effect": "测试效果"}]
+    }, token=admin_token)
+    check("管理员录入词条", created["code"] == 200, f'id={created.get("data")}')
+    created_id = created["data"]
+    created_detail = call("GET", f"/modifiers/{created_id}")
+    check("录入时一并写入阶段", len(created_detail["data"]["stages"]) == 1)
+
+    updated = call("PUT", f"/modifiers/{created_id}", {
+        "themeId": 2, "kind": "UTOPIA", "name": "冒烟测试词条",
+        "description": "改过的描述", "version": created_detail["data"]["version"],
+        "stages": [{"stageName": "效果", "effect": "改过的效果"}]
+    }, token=admin_token)
+    check("管理员修改词条", updated["code"] == 200)
+    check("修改后阶段已替换",
+          call("GET", f"/modifiers/{created_id}")["data"]["stages"][0]["effect"] == "改过的效果")
+
+    deleted = call("DELETE", f"/modifiers/{created_id}", token=admin_token)
+    check("管理员删除词条", deleted["code"] == 200)
+    check("删除后详情返回 404", call("GET", f"/modifiers/{created_id}")["code"] == 404)
 
     print("\n" + "=" * 56)
     print(f"通过 {len(PASS)} 项，失败 {len(FAIL)} 项")

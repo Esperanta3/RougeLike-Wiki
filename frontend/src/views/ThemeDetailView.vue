@@ -52,6 +52,13 @@
               kind="PART"
               embedded
             />
+            <ModifierView
+              v-else-if="['UTOPIA', 'DYSTOPIA', 'SHISUI'].includes(module.code)"
+              :key="`modifier-${module.code}-${theme.id}`"
+              :theme-id="theme.id"
+              :kind="module.code"
+              embedded
+            />
             <el-empty v-else :description="`暂不支持的模块：${module.name}`" />
           </template>
         </el-tab-pane>
@@ -72,6 +79,7 @@ import { themeApi } from '@/api'
 import RelicPool from '@/views/RelicPoolView.vue'
 import EventList from '@/views/EventListView.vue'
 import TokenPool from '@/views/TokenPoolView.vue'
+import ModifierView from '@/views/ModifierView.vue'
 
 const route = useRoute()
 const router = useRouter()

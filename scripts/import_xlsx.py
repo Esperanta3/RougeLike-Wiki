@@ -187,6 +187,49 @@ def parse_parts():
     return parts
 
 
+def parse_modifiers():
+    """环境词条：乌托邦（单效果）、实托邦（早期/中期/晚期）、岁时（朦胧/真切/入髓/醒觉）。
+
+    三张表的结构一致：第一列名称、第二列描述、后面的列是阶段效果，
+    阶段名直接取表头，所以统一成 is_modifier + is_modifier_stage 模型。
+    """
+    sheets = [
+        (FILE_BL, "乌托邦", THEME_BL, "UTOPIA"),
+        (FILE_BL, "实托邦", THEME_BL, "DYSTOPIA"),
+        (FILE_JY, "岁时", THEME_JY, "SHISUI"),
+    ]
+    modifiers = []
+    for filename, sheet, theme_id, kind in sheets:
+        workbook = openpyxl.load_workbook(SRC_DIR / filename, data_only=True)
+        rows = list(workbook[sheet].iter_rows(values_only=True))
+        if len(rows) < 2:
+            continue
+        header = rows[0]
+        stage_names = [clean(h) for h in header[2:]]
+        for row in rows[1:]:
+            name = clean(row[0])
+            if not name:
+                continue
+            stages = []
+            for index, stage_name in enumerate(stage_names):
+                if not stage_name:
+                    continue
+                value = clean(row[2 + index]) if 2 + index < len(row) else None
+                stages.append({
+                    "stage_order": len(stages) + 1,
+                    "stage_name": stage_name,
+                    "effect": value,
+                })
+            modifiers.append({
+                "theme_id": theme_id,
+                "kind": kind,
+                "name": name,
+                "description": clean(row[1]),
+                "stages": stages,
+            })
+    return modifiers
+
+
 def parse_events():
     """事件表是合并单元格：类型/名称/层数/能否重复只在每组首行出现。"""
     events = []
@@ -234,6 +277,7 @@ def main():
     relics = parse_relics_jy() + parse_relics_bl()
     coins = parse_coins()
     parts = parse_parts()
+    modifiers = parse_modifiers()
     events = parse_events()
 
     # 同一主题 + 同一类别下重名会被唯一键拦下，先自查
@@ -250,6 +294,9 @@ def main():
     lines.append(" *  真实业务数据（由 scripts/import_xlsx.py 生成，请勿手改）")
     lines.append(" *  来源：藏品的黑流树海 / 岁的界园志异 两份数据表")
     lines.append(f" *  藏品 {len(relics)} 件 / 通宝 {len(coins)} 枚 / 零件 {len(parts)} 件 / 事件 {len(events)} 个")
+    lines.append(f" *  环境词条 {len(modifiers)} 条（乌托邦 {sum(1 for m in modifiers if m['kind'] == 'UTOPIA')} / "
+                 f"实托邦 {sum(1 for m in modifiers if m['kind'] == 'DYSTOPIA')} / "
+                 f"岁时 {sum(1 for m in modifiers if m['kind'] == 'SHISUI')}）")
     lines.append(" * ============================================================ */")
     lines.append("USE arknights_wiki;")
     lines.append("")
@@ -263,6 +310,8 @@ def main():
     lines.append("TRUNCATE TABLE is_event;")
     lines.append("TRUNCATE TABLE is_relic;")
     lines.append("TRUNCATE TABLE is_token;")
+    lines.append("TRUNCATE TABLE is_modifier_stage;")
+    lines.append("TRUNCATE TABLE is_modifier;")
     lines.append("SET FOREIGN_KEY_CHECKS = 1;")
     lines.append("")
 
@@ -306,6 +355,29 @@ def main():
     lines.append(f"ALTER TABLE is_token AUTO_INCREMENT = {len(coins) + len(parts) + 1};")
     lines.append("")
 
+    # ---- 环境词条 + 阶段效果 ----
+    lines.append(f"-- 环境词条 {len(modifiers)} 条（乌托邦/实托邦/岁时）")
+    stage_id = 0
+    for index, modifier in enumerate(modifiers, start=1):
+        values = ", ".join([
+            str(modifier["theme_id"]),
+            sql_str(modifier["kind"]),
+            sql_str(modifier["name"]),
+            sql_str(modifier["description"]),
+        ])
+        lines.append(
+            f"INSERT INTO is_modifier (id, theme_id, kind, name, description) "
+            f"VALUES ({index}, {values});")
+        for stage in modifier["stages"]:
+            stage_id += 1
+            lines.append(
+                f"INSERT INTO is_modifier_stage (id, modifier_id, stage_order, stage_name, effect) "
+                f"VALUES ({stage_id}, {index}, {stage['stage_order']}, "
+                f"{sql_str(stage['stage_name'])}, {sql_str(stage['effect'])});")
+    lines.append(f"ALTER TABLE is_modifier AUTO_INCREMENT = {len(modifiers) + 1};")
+    lines.append(f"ALTER TABLE is_modifier_stage AUTO_INCREMENT = {stage_id + 1};")
+    lines.append("")
+
     # ---- 事件 + 选项 ----
     lines.append(f"-- 事件 {len(events)} 个")
     option_id = 0
@@ -339,6 +411,8 @@ def main():
 
     print(f"藏品 {len(relics)} 件（界园 {len(parse_relics_jy())} / 黑流 {len(parse_relics_bl())}）")
     print(f"通宝 {len(coins)} 枚 / 零件 {len(parts)} 件（合并写入 is_token）")
+    print(f"环境词条 {len(modifiers)} 条（乌托邦/实托邦/岁时），"
+          f"阶段效果 {sum(len(m['stages']) for m in modifiers)} 条")
     print(f"事件 {len(events)} 个，选项 {sum(len(e['options']) for e in events)} 条")
     print(f"已写出：{OUT_FILE}")
 
