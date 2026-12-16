@@ -15,22 +15,24 @@ html.dark {
   --wiki-card-bg: rgba(31, 34, 34, 1);
   --wiki-card-hover: rgba(41, 45, 45, 1);
 
-  /* 液态玻璃：半透明渐变 + 背景模糊 + 高光描边 */
+  /* 液态玻璃：半透明渐变 + 背景模糊 + 羽化高光描边 */
   --glass-bg: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.085) 0%,
-    rgba(255, 255, 255, 0.03) 45%,
-    rgba(255, 255, 255, 0.055) 100%
+    140deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.035) 45%,
+    rgba(255, 255, 255, 0.065) 100%
   );
   --glass-bg-hover: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(255, 255, 255, 0.045) 45%,
-    rgba(255, 255, 255, 0.075) 100%
+    140deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(255, 255, 255, 0.085) 100%
   );
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.35);
-  --glass-blur: blur(18px) saturate(140%);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 0 30px rgba(255, 255, 255, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 16px 40px rgba(0, 0, 0, 0.5);
+  --glass-blur: blur(22px) saturate(160%);
 
   /* 主题强调色：黑流树海 / 岁的界园志异 */
   --wiki-theme-bl: rgba(128, 206, 214, 1);
@@ -257,41 +259,77 @@ body {
 
 .relic-card {
   position: relative;
+  isolation: isolate;
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border-radius: 10px;
-  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  border: 1px solid transparent;
   box-shadow: var(--glass-shadow);
   padding: 14px 16px 12px;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease,
-    background 0.15s ease;
-  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease,
+    background 0.2s ease;
+  overflow: visible;
 }
 
 .relic-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   background: var(--glass-bg-hover);
-  border-color: rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 36px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 36px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
-/* 左侧稀有度色条 */
+/* 高光边缘：用 mask 只保留 1px 的渐变描边，奶油感比纯色边框更接近玻璃折射 */
 .relic-card::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--rarity-none);
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.07) 30%,
+    rgba(255, 255, 255, 0) 62%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.85;
+  z-index: 2;
 }
 
-.relic-card.rarity-t0::before { background: var(--rarity-t0); }
-.relic-card.rarity-t1::before { background: var(--rarity-t1); }
-.relic-card.rarity-t2::before { background: var(--rarity-t2); }
-.relic-card.rarity-t3::before { background: var(--rarity-t3); }
+/* 羽化光晕：柔和的顶部镜面反射 + 右下环境光，blur 让边缘向外自然过渡 */
+.relic-card::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 80% at 18% 0%, rgba(255, 255, 255, 0.16), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(255, 255, 255, 0.06), transparent 60%);
+  filter: blur(10px);
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.relic-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.relic-card > .favorite-btn {
+  position: absolute;
+  z-index: 3;
+}
+
+/* 左侧稀有度色条已移除：保持简约，仅保留右上角稀有度文字 */
 
 .relic-card-head {
   display: flex;
@@ -330,35 +368,32 @@ body {
 
 .rarity-tag {
   font-size: 12px;
-  padding: 1px 7px;
-  border-radius: 10px;
+  padding: 0;
+  border-radius: 0;
   white-space: nowrap;
+  background: transparent;
+  font-weight: 500;
 }
 
-/* 稀有度配色只作用于标签，避免把底色套到整张卡片上 */
+/* 稀有度配色只作用于文字，不再有标签底色 */
 .rarity-tag.rarity-t0 {
   color: #f0cd6b;
-  background: rgba(232, 193, 90, 0.14);
 }
 
 .rarity-tag.rarity-t1 {
   color: #d5b8ff;
-  background: rgba(201, 168, 255, 0.14);
 }
 
 .rarity-tag.rarity-t2 {
   color: #8fc1ff;
-  background: rgba(122, 180, 255, 0.14);
 }
 
 .rarity-tag.rarity-t3 {
   color: #8fe3c0;
-  background: rgba(126, 214, 178, 0.14);
 }
 
 .rarity-tag.rarity-none {
   color: #9aa3ad;
-  background: rgba(255, 255, 255, 0.08);
 }
 
 /* 数据源缺失的字段统一用这个样式，前端显示「待补充」 */
