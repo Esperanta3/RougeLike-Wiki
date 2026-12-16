@@ -15,6 +15,23 @@ html.dark {
   --wiki-card-bg: rgba(31, 34, 34, 1);
   --wiki-card-hover: rgba(41, 45, 45, 1);
 
+  /* 液态玻璃：半透明渐变 + 背景模糊 + 高光描边 */
+  --glass-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.03) 45%,
+    rgba(255, 255, 255, 0.055) 100%
+  );
+  --glass-bg-hover: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.045) 45%,
+    rgba(255, 255, 255, 0.075) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --glass-blur: blur(18px) saturate(140%);
+
   /* 主题强调色：黑流树海 / 岁的界园志异 */
   --wiki-theme-bl: rgba(128, 206, 214, 1);
   --wiki-theme-jy: rgba(126, 214, 178, 1);
@@ -126,7 +143,9 @@ body {
 }
 
 .wiki-header {
-  background: rgba(31, 34, 34, 1);
+  background: rgba(31, 34, 34, 0.72);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   border-bottom: 1px solid var(--wiki-border);
   display: flex;
   align-items: center;
@@ -185,10 +204,17 @@ body {
 
 /* ---------- 通用面板 ---------- */
 .wiki-panel {
-  background: var(--wiki-panel-bg);
-  border-radius: 8px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-radius: 10px;
   padding: 16px 18px;
   border: 1px solid var(--wiki-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: var(--wiki-text);
 }
 
@@ -231,9 +257,12 @@ body {
 
 .relic-card {
   position: relative;
-  background: var(--wiki-card-bg);
-  border-radius: 8px;
-  border: 1px solid var(--wiki-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
   padding: 14px 16px 12px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease,
@@ -243,9 +272,9 @@ body {
 
 .relic-card:hover {
   transform: translateY(-2px);
-  background: var(--wiki-card-hover);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  background: var(--glass-bg-hover);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 36px rgba(0, 0, 0, 0.5);
 }
 
 /* 左侧稀有度色条 */
@@ -306,27 +335,28 @@ body {
   white-space: nowrap;
 }
 
-.rarity-t0 {
+/* 稀有度配色只作用于标签，避免把底色套到整张卡片上 */
+.rarity-tag.rarity-t0 {
   color: #f0cd6b;
   background: rgba(232, 193, 90, 0.14);
 }
 
-.rarity-t1 {
+.rarity-tag.rarity-t1 {
   color: #d5b8ff;
   background: rgba(201, 168, 255, 0.14);
 }
 
-.rarity-t2 {
+.rarity-tag.rarity-t2 {
   color: #8fc1ff;
   background: rgba(122, 180, 255, 0.14);
 }
 
-.rarity-t3 {
+.rarity-tag.rarity-t3 {
   color: #8fe3c0;
   background: rgba(126, 214, 178, 0.14);
 }
 
-.rarity-none {
+.rarity-tag.rarity-none {
   color: #9aa3ad;
   background: rgba(255, 255, 255, 0.08);
 }
@@ -451,11 +481,13 @@ body {
 
 .login-card {
   width: 380px;
-  background: rgba(31, 34, 34, 1);
-  border: 1px solid var(--wiki-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: 12px;
   padding: 34px 32px 26px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .login-title {

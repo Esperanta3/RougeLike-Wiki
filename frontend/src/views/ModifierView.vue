@@ -382,9 +382,12 @@ async function save() {
 }
 
 .modifier-card {
-  background: var(--wiki-card-bg);
-  border: 1px solid var(--wiki-border);
-  border-radius: 8px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 11px;
+  box-shadow: var(--glass-shadow);
   padding: 14px 16px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
@@ -392,8 +395,8 @@ async function save() {
 
 .modifier-card:hover {
   transform: translateY(-2px);
-  background: var(--wiki-card-hover);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  background: var(--glass-bg-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 36px rgba(0, 0, 0, 0.5);
 }
 
 .modifier-head {

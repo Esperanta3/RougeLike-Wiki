@@ -76,10 +76,13 @@ function enter(theme) {
 }
 
 .theme-card {
-  background: var(--wiki-card-bg);
-  border: 1px solid var(--wiki-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-left: 3px solid var(--theme-accent, var(--wiki-accent));
-  border-radius: 10px;
+  border-radius: 11px;
+  box-shadow: var(--glass-shadow);
   padding: 18px 20px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
@@ -87,8 +90,8 @@ function enter(theme) {
 
 .theme-card:hover {
   transform: translateY(-3px);
-  background: var(--wiki-card-hover);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  background: var(--glass-bg-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 36px rgba(0, 0, 0, 0.5);
 }
 
 .theme-card-head {
