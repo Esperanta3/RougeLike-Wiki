@@ -47,7 +47,7 @@
 
         <div class="wiki-header-user">
           <template v-if="userStore.isLogin">
-            <el-tag size="small" :type="userStore.isAdmin ? 'danger' : 'info'" effect="plain">
+            <el-tag size="small" :type="userStore.isAdmin ? 'danger' : 'info'" effect="plain" class="role-tag">
               {{ userStore.isAdmin ? '管理员' : '记录员' }}
             </el-tag>
             <span>{{ userStore.displayName }}</span>
@@ -127,6 +127,12 @@ async function onCommand(command) {
 .wiki-logo.collapsed {
   justify-content: center;
   padding: 0;
+}
+
+:deep(.role-tag) {
+  --el-tag-text-color: #d6f546;
+  --el-tag-border-color: rgba(214, 245, 70, 0.55);
+  --el-tag-bg-color: rgba(214, 245, 70, 0.08);
 }
 
 .logo-mark {

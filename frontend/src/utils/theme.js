@@ -1,10 +1,8 @@
 /**
  * 主题强调色对应的 CSS 类名。
  *
- * 黑流树海 → 青色 rgba(128, 206, 214, 1) → .theme-bl
- * 岁的界园志异 → 绿色 rgba(126, 214, 178, 1) → .theme-jy
- *
- * 数据接口返回的是 themeName 而不是 code，所以按名称匹配。
+ * 全站现在统一使用青柠绿 rgba(214, 245, 70, 1)，两个主题类都映射到同一强调色；
+ * 保留类名是为了后续如果重新区分主题色时只需改这里即可。
  */
 export function themeClassOf(themeName) {
   const text = String(themeName || '')

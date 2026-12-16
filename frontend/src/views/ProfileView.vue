@@ -10,7 +10,7 @@
             {{ (user?.nickname || user?.username || '?').slice(0, 1) }}
           </el-avatar>
           <div class="profile-name">{{ user?.nickname || user?.username }}</div>
-          <el-tag :type="user?.role === 'ADMIN' ? 'danger' : 'info'" size="small" effect="plain">
+          <el-tag :type="user?.role === 'ADMIN' ? 'danger' : 'info'" size="small" effect="plain" class="role-tag">
             {{ user?.role === 'ADMIN' ? '管理员' : '记录员' }}
           </el-tag>
           <div class="profile-title">{{ user?.title }}</div>

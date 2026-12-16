@@ -147,7 +147,7 @@ function formatValue(field, value) {
 }
 
 .diff-new {
-  color: #7ed6b2;
+  color: #d6f546;
   font-weight: 600;
   word-break: break-all;
 }
