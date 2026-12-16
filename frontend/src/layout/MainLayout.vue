@@ -1,33 +1,49 @@
 <template>
   <el-container class="wiki-layout">
-    <el-aside width="208px" class="wiki-aside">
-      <div class="wiki-logo">
-        <span>集成战略</span>
-        <small>WIKI</small>
+    <el-aside :width="collapsed ? '64px' : '208px'" class="wiki-aside">
+      <div class="wiki-logo" :class="{ collapsed }">
+        <template v-if="!collapsed">
+          <span>集成战略</span>
+          <small>WIKI</small>
+        </template>
+        <span v-else class="logo-mark">IS</span>
       </div>
 
       <el-menu
         :default-active="route.path"
         router
         class="wiki-menu"
+        :collapse="collapsed"
+        :collapse-transition="false"
         background-color="transparent"
         text-color="#c9cdd6"
         active-text-color="#ffffff"
       >
         <el-menu-item v-for="item in menus" :key="item.path" :index="item.path">
           <el-icon><component :is="item.icon" /></el-icon>
-          <span>{{ item.title }}</span>
+          <template #title>
+            <span>{{ item.title }}</span>
+          </template>
         </el-menu-item>
       </el-menu>
 
-      <div class="aside-footer">
+      <div v-if="!collapsed" class="aside-footer">
         <span>数据由玩家共同维护</span>
       </div>
     </el-aside>
 
     <el-container>
       <el-header class="wiki-header">
-        <div class="wiki-header-title">{{ route.meta.title || '集成战略 Wiki' }}</div>
+        <div class="wiki-header-left">
+          <el-button
+            text
+            class="collapse-btn"
+            :icon="collapsed ? Expand : Fold"
+            :title="collapsed ? '展开侧边栏' : '收起侧边栏'"
+            @click="toggleCollapse"
+          />
+          <div class="wiki-header-title">{{ route.meta.title || '集成战略 Wiki' }}</div>
+        </div>
 
         <div class="wiki-header-user">
           <template v-if="userStore.isLogin">
@@ -57,15 +73,26 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
-import { ArrowDown } from '@element-plus/icons-vue'
+import { ArrowDown, Expand, Fold } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+
+// 侧边栏收起状态：记住用户选择；窄屏默认收起，保证内容区自适应
+const STORAGE_KEY = 'wiki_sidebar_collapsed'
+const collapsed = ref(
+  localStorage.getItem(STORAGE_KEY) === '1' || window.innerWidth < 900
+)
+
+function toggleCollapse() {
+  collapsed.value = !collapsed.value
+  localStorage.setItem(STORAGE_KEY, collapsed.value ? '1' : '0')
+}
 
 // 路由表里带 icon 的子路由直接生成菜单，管理端菜单仅管理员可见，
 // 详情页（hideInMenu）只做跳转、不进菜单
@@ -97,10 +124,46 @@ async function onCommand(command) {
 </script>
 
 <style scoped>
+.wiki-logo.collapsed {
+  justify-content: center;
+  padding: 0;
+}
+
+.logo-mark {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.wiki-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.collapse-btn {
+  color: var(--wiki-text-secondary);
+  flex: none;
+}
+
+.wiki-header-left .wiki-header-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .aside-footer {
   padding: 14px 18px;
   font-size: 11px;
   color: #6f7780;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .wiki-header-user span:not(.el-tag) {
+    display: none;
+  }
 }
 </style>
