@@ -100,7 +100,7 @@ async function onCommand(command) {
 .aside-footer {
   padding: 14px 18px;
   font-size: 11px;
-  color: #6a7182;
+  color: #6f7780;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 </style>

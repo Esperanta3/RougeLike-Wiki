@@ -1,9 +1,9 @@
 <template>
-  <div v-loading="loading">
+  <div v-loading="loading" :class="theme ? themeClassOf(theme.name) : ''">
     <template v-if="theme">
       <el-button link :icon="ArrowLeft" @click="router.push('/themes')">全部主题</el-button>
 
-      <div class="theme-head">
+      <div class="theme-head" :class="themeClassOf(theme.name)">
         <h2 class="wiki-page-title">
           {{ theme.name }}
           <span class="theme-code">{{ theme.code }}</span>
@@ -76,6 +76,7 @@ import { onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from '@element-plus/icons-vue'
 import { themeApi } from '@/api'
+import { themeClassOf } from '@/utils/theme'
 import RelicPool from '@/views/RelicPoolView.vue'
 import EventList from '@/views/EventListView.vue'
 import TokenPool from '@/views/TokenPoolView.vue'
@@ -116,11 +117,15 @@ async function load() {
   margin-left: 8px;
   font-size: 12px;
   font-weight: 400;
-  color: #6a4fb0;
-  background: #f0eafb;
+  color: var(--theme-accent, var(--wiki-accent));
+  background: rgba(255, 255, 255, 0.08);
   border-radius: 4px;
   padding: 2px 7px;
   vertical-align: 3px;
+}
+
+.theme-head .wiki-page-title {
+  color: var(--theme-accent, var(--wiki-text));
 }
 
 .theme-tabs :deep(.el-tabs__content) {

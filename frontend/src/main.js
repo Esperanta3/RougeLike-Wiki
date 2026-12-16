@@ -4,10 +4,15 @@ import ElementPlus from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import 'element-plus/dist/index.css'
+// Element Plus 暗色变量（后续 main.css 会覆写其中的具体取值）
+import 'element-plus/theme-chalk/dark/css-vars.css'
 
 import App from './App.vue'
 import router from './router'
 import './styles/main.css'
+
+// 全站暗色主题
+document.documentElement.classList.add('dark')
 
 const app = createApp(App)
 

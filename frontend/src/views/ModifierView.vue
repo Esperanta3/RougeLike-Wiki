@@ -24,7 +24,13 @@
     </div>
 
     <div v-loading="loading" class="modifier-grid">
-      <div v-for="item in list" :key="item.id" class="modifier-card" @click="openDetail(item)">
+      <div
+        v-for="item in list"
+        :key="item.id"
+        class="modifier-card"
+        :class="themeClassOf(item.themeName)"
+        @click="openDetail(item)"
+      >
         <div class="modifier-head">
           <span class="modifier-name">{{ item.name }}</span>
           <span class="modifier-count">{{ item.stages?.length || 0 }} 阶段</span>
@@ -60,7 +66,7 @@
       />
     </div>
 
-    <el-drawer v-model="detailVisible" :title="detail?.name" size="520px">
+    <el-drawer v-model="detailVisible" :title="detail?.name" :class="themeClassOf(detail?.themeName)" size="520px">
       <template v-if="detail">
         <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 14px">
           <el-tag size="small" effect="plain">{{ detail.themeName }}</el-tag>
@@ -164,6 +170,7 @@ import { ElMessage } from 'element-plus'
 import { Search, Plus, Delete } from '@element-plus/icons-vue'
 import { editRequestApi, modifierApi, themeApi } from '@/api'
 import { useUserStore } from '@/stores/user'
+import { themeClassOf } from '@/utils/theme'
 
 const props = defineProps({
   // UTOPIA / DYSTOPIA / SHISUI
@@ -375,17 +382,18 @@ async function save() {
 }
 
 .modifier-card {
-  background: #fff;
-  border: 1px solid #e6e8eb;
+  background: var(--wiki-card-bg);
+  border: 1px solid var(--wiki-border);
   border-radius: 8px;
   padding: 14px 16px;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
 .modifier-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(29, 32, 41, 0.08);
+  background: var(--wiki-card-hover);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 .modifier-head {
@@ -398,6 +406,7 @@ async function save() {
 .modifier-name {
   font-size: 15px;
   font-weight: 600;
+  color: var(--theme-accent, var(--wiki-text));
 }
 
 .modifier-count {
@@ -410,7 +419,7 @@ async function save() {
   margin: 8px 0 10px;
   font-size: 13px;
   line-height: 1.6;
-  color: #5b626d;
+  color: var(--wiki-text-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -427,15 +436,15 @@ async function save() {
 
 .stage-name {
   flex: none;
-  color: #6a4fb0;
-  background: #f0eafb;
+  color: var(--theme-accent, var(--wiki-accent));
+  background: rgba(255, 255, 255, 0.08);
   border-radius: 4px;
   padding: 0 6px;
   height: fit-content;
 }
 
 .stage-effect {
-  color: #4d545e;
+  color: var(--wiki-text-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -443,17 +452,17 @@ async function save() {
 }
 
 .stage-block {
-  border: 1px solid #e6e8eb;
+  border: 1px solid var(--wiki-border);
   border-radius: 6px;
   padding: 10px 12px;
   margin-bottom: 10px;
-  background: #fafbfc;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .stage-title {
   font-size: 13px;
   font-weight: 600;
-  color: #6a4fb0;
+  color: var(--theme-accent, var(--wiki-accent));
   margin-bottom: 6px;
 }
 

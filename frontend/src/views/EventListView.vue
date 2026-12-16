@@ -43,7 +43,7 @@
     </div>
 
     <div v-loading="loading" class="wiki-panel" style="margin-top: 16px">
-      <div v-for="event in list" :key="event.id" class="event-item" @click="openDetail(event)">
+      <div v-for="event in list" :key="event.id" class="event-item" :class="themeClassOf(event.themeName)" @click="openDetail(event)">
         <div style="flex: 1">
           <div class="event-name">{{ event.name }}</div>
           <div class="event-desc">{{ event.description }}</div>
@@ -55,7 +55,7 @@
             </el-tag>
           </div>
         </div>
-        <el-icon style="align-self: center; color: #c3c7ce"><ArrowRight /></el-icon>
+        <el-icon style="align-self: center; color: #8a929c"><ArrowRight /></el-icon>
       </div>
 
       <el-empty v-if="!loading && list.length === 0" description="没有符合条件的事件" />
@@ -75,7 +75,7 @@
     </div>
 
     <!-- 详情抽屉 -->
-    <el-drawer v-model="detailVisible" :title="detail?.name" size="520px">
+    <el-drawer v-model="detailVisible" :title="detail?.name" :class="themeClassOf(detail?.themeName)" size="520px">
       <template v-if="detail">
         <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap">
           <el-tag size="small" effect="plain">{{ detail.themeName }}</el-tag>
@@ -175,6 +175,7 @@ import { ElMessage } from 'element-plus'
 import { Search, Plus, ArrowRight } from '@element-plus/icons-vue'
 import { eventApi, themeApi } from '@/api'
 import { useUserStore } from '@/stores/user'
+import { themeClassOf } from '@/utils/theme'
 import EditRequestDialog from '@/components/EditRequestDialog.vue'
 
 const props = defineProps({

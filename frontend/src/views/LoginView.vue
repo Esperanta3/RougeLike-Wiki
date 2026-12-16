@@ -106,7 +106,7 @@ async function doRegister() {
 .login-hint {
   margin: 18px 0 0;
   font-size: 12px;
-  color: #9aa0a6;
+  color: #8a929c;
   text-align: center;
 }
 </style>

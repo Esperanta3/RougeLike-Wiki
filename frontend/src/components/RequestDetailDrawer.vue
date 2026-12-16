@@ -141,13 +141,13 @@ function formatValue(field, value) {
 
 <style scoped>
 .diff-old {
-  color: #b42318;
+  color: #ff8a8a;
   text-decoration: line-through;
   word-break: break-all;
 }
 
 .diff-new {
-  color: #067647;
+  color: #7ed6b2;
   font-weight: 600;
   word-break: break-all;
 }

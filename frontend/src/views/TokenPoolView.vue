@@ -48,7 +48,7 @@
         v-for="item in list"
         :key="item.id"
         class="relic-card"
-        :class="`rarity-${item.rarity || 'none'}`"
+        :class="[`rarity-${item.rarity || 'none'}`, themeClassOf(item.themeName)]"
         @click="openDetail(item)"
       >
         <div class="relic-card-head">
@@ -83,7 +83,7 @@
       />
     </div>
 
-    <el-drawer v-model="detailVisible" :title="detail?.name" size="460px">
+    <el-drawer v-model="detailVisible" :title="detail?.name" :class="themeClassOf(detail?.themeName)" size="460px">
       <template v-if="detail">
         <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap">
           <span class="token-category-tag">{{ detail.category }}</span>
@@ -175,6 +175,7 @@ import { ElMessage } from 'element-plus'
 import { Search, Plus } from '@element-plus/icons-vue'
 import { editRequestApi, themeApi, tokenApi } from '@/api'
 import { useUserStore } from '@/stores/user'
+import { themeClassOf } from '@/utils/theme'
 
 const props = defineProps({
   kind: { type: String, required: true },

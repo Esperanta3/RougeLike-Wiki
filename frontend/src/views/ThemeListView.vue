@@ -6,7 +6,13 @@
     </p>
 
     <div v-loading="loading" class="theme-grid">
-      <div v-for="theme in themes" :key="theme.id" class="theme-card" @click="enter(theme)">
+      <div
+        v-for="theme in themes"
+        :key="theme.id"
+        class="theme-card"
+        :class="themeClassOf(theme.name)"
+        @click="enter(theme)"
+      >
         <div class="theme-card-head">
           <div>
             <span class="theme-code">{{ theme.code }}</span>
@@ -41,6 +47,7 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowRight } from '@element-plus/icons-vue'
 import { themeApi } from '@/api'
+import { themeClassOf } from '@/utils/theme'
 
 const router = useRouter()
 const themes = ref([])
@@ -69,18 +76,19 @@ function enter(theme) {
 }
 
 .theme-card {
-  background: #fff;
-  border: 1px solid #e6e8eb;
+  background: var(--wiki-card-bg);
+  border: 1px solid var(--wiki-border);
+  border-left: 3px solid var(--theme-accent, var(--wiki-accent));
   border-radius: 10px;
   padding: 18px 20px;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
 .theme-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 26px rgba(29, 32, 41, 0.1);
-  border-color: #d6d9df;
+  background: var(--wiki-card-hover);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
 }
 
 .theme-card-head {
@@ -93,8 +101,8 @@ function enter(theme) {
 .theme-code {
   display: inline-block;
   font-size: 11px;
-  color: #6a4fb0;
-  background: #f0eafb;
+  color: var(--theme-accent, var(--wiki-accent));
+  background: rgba(255, 255, 255, 0.08);
   border-radius: 4px;
   padding: 1px 6px;
   margin-right: 8px;
@@ -104,17 +112,18 @@ function enter(theme) {
 .theme-name {
   font-size: 17px;
   font-weight: 700;
+  color: var(--theme-accent, var(--wiki-text));
 }
 
 .theme-arrow {
-  color: #c3c7ce;
+  color: #8a929c;
 }
 
 .theme-desc {
   margin: 10px 0 14px;
   font-size: 13px;
   line-height: 1.7;
-  color: #5b626d;
+  color: var(--wiki-text-secondary);
   min-height: 44px;
 }
 
@@ -128,13 +137,13 @@ function enter(theme) {
   font-size: 12px;
   padding: 2px 9px;
   border-radius: 10px;
-  background: #f2f4f7;
-  color: #4d545e;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--wiki-text-secondary);
 }
 
 .module-chip.disabled {
-  color: #a8adb6;
-  background: #f7f8fa;
+  color: #6f7780;
+  background: rgba(255, 255, 255, 0.03);
 }
 
 @media (max-width: 768px) {

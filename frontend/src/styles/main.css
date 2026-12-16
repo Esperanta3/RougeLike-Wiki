@@ -1,17 +1,59 @@
-﻿:root {
-  --wiki-bg: #f4f5f7;
-  --wiki-sidebar: #1d2029;
-  --wiki-sidebar-active: #2b2f3a;
-  --wiki-accent: #6f5bd6;
-  --wiki-text: #1f2329;
-  --wiki-text-muted: #8a8f99;
+:root,
+html.dark {
+  /* 主背景：rgba(28, 30, 30, 1) */
+  --wiki-bg: rgba(28, 30, 30, 1);
+  --wiki-sidebar: rgba(19, 21, 21, 1);
+  --wiki-sidebar-active: rgba(255, 255, 255, 0.08);
+  --wiki-accent: rgba(128, 206, 214, 1);
+  --wiki-text: #ffffff;
+  --wiki-text-secondary: #c5ccd3;
+  --wiki-text-muted: #8a929c;
+
+  --wiki-border: rgba(255, 255, 255, 0.1);
+  --wiki-border-soft: rgba(255, 255, 255, 0.06);
+  --wiki-panel-bg: rgba(36, 39, 39, 1);
+  --wiki-card-bg: rgba(31, 34, 34, 1);
+  --wiki-card-hover: rgba(41, 45, 45, 1);
+
+  /* 主题强调色：黑流树海 / 岁的界园志异 */
+  --wiki-theme-bl: rgba(128, 206, 214, 1);
+  --wiki-theme-jy: rgba(126, 214, 178, 1);
 
   /* 稀有度档位配色：仅用于区分 t0-t3，不代表强弱排序（数据源未标注含义） */
-  --rarity-t0: #c9a227;
-  --rarity-t1: #8f6ed5;
-  --rarity-t2: #4a8fd6;
-  --rarity-t3: #5f9e6e;
-  --rarity-none: #b9bec7;
+  --rarity-t0: #e8c15a;
+  --rarity-t1: #c9a8ff;
+  --rarity-t2: #7ab4ff;
+  --rarity-t3: #7ed6b2;
+  --rarity-none: #8a929c;
+}
+
+/* ---------- Element Plus 暗色变量覆盖 ---------- */
+html.dark {
+  --el-bg-color: rgba(36, 39, 39, 1);
+  --el-bg-color-page: rgba(28, 30, 30, 1);
+  --el-bg-color-overlay: rgba(41, 45, 45, 1);
+  --el-text-color-primary: #ffffff;
+  --el-text-color-regular: #d9dfe5;
+  --el-text-color-secondary: #9aa3ad;
+  --el-text-color-placeholder: #6f7780;
+  --el-text-color-disabled: #5d656d;
+  --el-border-color: rgba(255, 255, 255, 0.14);
+  --el-border-color-light: rgba(255, 255, 255, 0.1);
+  --el-border-color-lighter: rgba(255, 255, 255, 0.06);
+  --el-border-color-extra-light: rgba(255, 255, 255, 0.04);
+  --el-fill-color: rgba(255, 255, 255, 0.06);
+  --el-fill-color-light: rgba(255, 255, 255, 0.04);
+  --el-fill-color-lighter: rgba(255, 255, 255, 0.03);
+  --el-fill-color-blank: rgba(36, 39, 39, 1);
+  --el-color-primary: rgba(128, 206, 214, 1);
+  --el-color-primary-light-3: #a5dfe4;
+  --el-color-primary-light-5: #c0eaed;
+  --el-color-primary-light-7: #d9f3f5;
+  --el-color-primary-light-8: #e8f8f9;
+  --el-color-primary-light-9: rgba(128, 206, 214, 0.12);
+  --el-color-primary-dark-2: #5fb3bb;
+  --el-overlay-color-lighter: rgba(0, 0, 0, 0.68);
+  --el-mask-color: rgba(0, 0, 0, 0.7);
 }
 
 * {
@@ -84,8 +126,8 @@ body {
 }
 
 .wiki-header {
-  background: #fff;
-  border-bottom: 1px solid #e6e8eb;
+  background: rgba(31, 34, 34, 1);
+  border-bottom: 1px solid var(--wiki-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -96,6 +138,7 @@ body {
 .wiki-header-title {
   font-size: 15px;
   font-weight: 600;
+  color: var(--wiki-text);
 }
 
 .wiki-header-user {
@@ -109,14 +152,44 @@ body {
 .wiki-main {
   padding: 20px;
   overflow-y: auto;
+  background: var(--wiki-bg);
+  color: var(--wiki-text);
+}
+
+/* ---------- 主题强调色 ---------- */
+.theme-bl {
+  --theme-accent: rgba(128, 206, 214, 1);
+}
+
+.theme-jy {
+  --theme-accent: rgba(126, 214, 178, 1);
+}
+
+/* 详情抽屉标题同样按主题着色（类可能落在遮罩或抽屉根节点上，两种情况都覆盖） */
+.theme-bl .el-drawer__title,
+.theme-jy .el-drawer__title {
+  color: var(--theme-accent, var(--wiki-text));
+  font-weight: 600;
+}
+
+/* 主题页签的选中态跟随主题色 */
+.theme-bl .el-tabs__item.is-active,
+.theme-jy .el-tabs__item.is-active {
+  color: var(--theme-accent) !important;
+}
+
+.theme-bl .el-tabs__active-bar,
+.theme-jy .el-tabs__active-bar {
+  background-color: var(--theme-accent) !important;
 }
 
 /* ---------- 通用面板 ---------- */
 .wiki-panel {
-  background: #fff;
+  background: var(--wiki-panel-bg);
   border-radius: 8px;
   padding: 16px 18px;
-  border: 1px solid #e6e8eb;
+  border: 1px solid var(--wiki-border);
+  color: var(--wiki-text);
 }
 
 .wiki-panel + .wiki-panel {
@@ -139,6 +212,7 @@ body {
   font-size: 18px;
   font-weight: 700;
   margin: 0 0 4px;
+  color: var(--wiki-text);
 }
 
 .wiki-page-desc {
@@ -157,18 +231,21 @@ body {
 
 .relic-card {
   position: relative;
-  background: #fff;
+  background: var(--wiki-card-bg);
   border-radius: 8px;
-  border: 1px solid #e6e8eb;
+  border: 1px solid var(--wiki-border);
   padding: 14px 16px 12px;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease,
+    background 0.15s ease;
   overflow: hidden;
 }
 
 .relic-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(29, 32, 41, 0.08);
+  background: var(--wiki-card-hover);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 /* 左侧稀有度色条 */
@@ -198,6 +275,8 @@ body {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
+  /* 名称按所属主题着色：黑流青 / 界园绿；无主题类时用白色 */
+  color: var(--theme-accent, var(--wiki-text));
 }
 
 .relic-card-meta {
@@ -213,7 +292,7 @@ body {
   margin-top: 10px;
   font-size: 13px;
   line-height: 1.6;
-  color: #3d434d;
+  color: var(--wiki-text-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -228,33 +307,33 @@ body {
 }
 
 .rarity-t0 {
-  color: #8a6d13;
-  background: #fbf3d7;
+  color: #f0cd6b;
+  background: rgba(232, 193, 90, 0.14);
 }
 
 .rarity-t1 {
-  color: #6a4fb0;
-  background: #f0eafb;
+  color: #d5b8ff;
+  background: rgba(201, 168, 255, 0.14);
 }
 
 .rarity-t2 {
-  color: #2b6fd4;
-  background: #e8f1ff;
+  color: #8fc1ff;
+  background: rgba(122, 180, 255, 0.14);
 }
 
 .rarity-t3 {
-  color: #3f7a4e;
-  background: #e9f5ec;
+  color: #8fe3c0;
+  background: rgba(126, 214, 178, 0.14);
 }
 
 .rarity-none {
-  color: #8a8f99;
-  background: #f0f1f3;
+  color: #9aa3ad;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* 数据源缺失的字段统一用这个样式，前端显示「待补充」 */
 .placeholder {
-  color: #b9bec7;
+  color: #7f8892;
   font-style: italic;
 }
 
@@ -265,15 +344,15 @@ body {
   font-size: 12px;
   padding: 1px 7px;
   border-radius: 10px;
-  color: #6a4fb0;
-  background: #f0eafb;
+  color: var(--theme-accent, rgba(128, 206, 214, 1));
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .favorite-btn {
   position: absolute;
   right: 10px;
   bottom: 10px;
-  color: #c3c7ce;
+  color: #6f7780;
 }
 
 .favorite-btn.active {
@@ -285,7 +364,7 @@ body {
   display: flex;
   gap: 14px;
   padding: 14px 0;
-  border-bottom: 1px solid #f0f1f3;
+  border-bottom: 1px solid var(--wiki-border-soft);
   cursor: pointer;
 }
 
@@ -294,19 +373,20 @@ body {
 }
 
 .event-item:hover .event-name {
-  color: var(--wiki-accent);
+  filter: brightness(1.15);
 }
 
 .event-name {
   font-size: 15px;
   font-weight: 600;
-  transition: color 0.15s;
+  color: var(--theme-accent, var(--wiki-text));
+  transition: color 0.15s, filter 0.15s;
 }
 
 .event-desc {
   margin-top: 6px;
   font-size: 13px;
-  color: #5b626d;
+  color: var(--wiki-text-secondary);
   line-height: 1.6;
 }
 
@@ -329,34 +409,35 @@ body {
 .detail-text {
   font-size: 14px;
   line-height: 1.8;
-  color: #33383f;
+  color: #e8edf2;
   white-space: pre-wrap;
 }
 
 .option-item {
-  border: 1px solid #e6e8eb;
+  border: 1px solid var(--wiki-border);
   border-radius: 6px;
   padding: 10px 12px;
   margin-bottom: 10px;
-  background: #fafbfc;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .option-content {
   font-size: 14px;
   font-weight: 600;
+  color: var(--wiki-text);
 }
 
 .option-result {
   margin-top: 6px;
   font-size: 13px;
-  color: #5b626d;
+  color: var(--wiki-text-secondary);
   line-height: 1.6;
 }
 
 .option-req {
   margin-top: 6px;
   font-size: 12px;
-  color: #a86f14;
+  color: #e8c15a;
 }
 
 /* ---------- 登录页 ---------- */
@@ -365,21 +446,23 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 30% 20%, #2a2e3a 0%, #14161c 60%);
+  background: radial-gradient(circle at 30% 20%, #2a3030 0%, #141616 60%);
 }
 
 .login-card {
   width: 380px;
-  background: #fff;
+  background: rgba(31, 34, 34, 1);
+  border: 1px solid var(--wiki-border);
   border-radius: 12px;
   padding: 34px 32px 26px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
 }
 
 .login-title {
   font-size: 22px;
   font-weight: 700;
   margin: 0 0 6px;
+  color: var(--wiki-text);
 }
 
 .login-sub {
@@ -404,4 +487,3 @@ body {
     width: 100%;
   }
 }
-

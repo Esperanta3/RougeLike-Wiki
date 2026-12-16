@@ -56,7 +56,7 @@
         v-for="relic in list"
         :key="relic.id"
         class="relic-card"
-        :class="`rarity-${relic.rarity || 'none'}`"
+        :class="[`rarity-${relic.rarity || 'none'}`, themeClassOf(relic.themeName)]"
         @click="openDetail(relic)"
       >
         <div class="relic-card-head">
@@ -104,7 +104,7 @@
     </div>
 
     <!-- 详情抽屉 -->
-    <el-drawer v-model="detailVisible" :title="detail?.name" size="500px">
+    <el-drawer v-model="detailVisible" :title="detail?.name" :class="themeClassOf(detail?.themeName)" size="500px">
       <template v-if="detail">
         <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap">
           <span class="rarity-tag" :class="`rarity-${detail.rarity || 'none'}`">{{ detail.rarityLabel }}</span>
@@ -226,6 +226,7 @@ import { ElMessage } from 'element-plus'
 import { Search, Plus, Star, StarFilled } from '@element-plus/icons-vue'
 import { relicApi, themeApi } from '@/api'
 import { useUserStore } from '@/stores/user'
+import { themeClassOf } from '@/utils/theme'
 import EditRequestDialog from '@/components/EditRequestDialog.vue'
 
 const props = defineProps({
