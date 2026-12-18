@@ -20,7 +20,9 @@ function readUser() {
 export const useUserStore = defineStore('user', {
   state: () => ({
     token: localStorage.getItem(TOKEN_KEY) || '',
-    user: readUser()
+    user: readUser(),
+    // 登录成功后置为 true，主布局挂载时据此弹出一次「管理员动态」并清零
+    announcementPending: false
   }),
 
   getters: {
@@ -35,6 +37,7 @@ export const useUserStore = defineStore('user', {
       this.user = user
       localStorage.setItem(TOKEN_KEY, token)
       localStorage.setItem(USER_KEY, JSON.stringify(user))
+      this.announcementPending = true
     },
 
     setUser(user) {

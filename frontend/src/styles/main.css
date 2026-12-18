@@ -282,7 +282,7 @@ body {
 /* ---------- 藏品卡片 ---------- */
 .relic-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
   margin-top: 16px;
 }
@@ -621,6 +621,95 @@ body {
   background-color: rgba(214, 245, 70, 0.08) !important;
 }
 
+/* ---------- 管理员动态公告窗口 ---------- */
+.announcement-dialog {
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow), 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.announcement-dialog .el-dialog__header {
+  padding: 20px 22px 0;
+  margin-right: 0;
+}
+
+.announcement-dialog .el-dialog__body {
+  padding: 12px 22px 8px;
+}
+
+.announcement-dialog .el-dialog__footer {
+  padding: 8px 22px 18px;
+  text-align: right;
+}
+
+.announcement-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.announcement-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d6f546;
+  box-shadow: 0 0 12px rgba(214, 245, 70, 0.8);
+}
+
+.announcement-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--wiki-text);
+}
+
+.announcement-countdown {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--wiki-text-muted);
+}
+
+.announcement-tip {
+  font-size: 13px;
+  color: var(--wiki-text-secondary);
+  margin-bottom: 10px;
+}
+
+.announcement-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.announcement-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--wiki-border-soft);
+}
+
+.announcement-op {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--wiki-text);
+}
+
+.announcement-meta {
+  font-size: 12px;
+  color: var(--wiki-text-muted);
+  white-space: nowrap;
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 768px) {
   .wiki-main {
@@ -628,7 +717,7 @@ body {
   }
 
   .relic-grid {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 10px;
   }
 

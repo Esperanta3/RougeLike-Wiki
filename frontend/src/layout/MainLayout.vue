@@ -69,15 +69,19 @@
         <router-view />
       </el-main>
     </el-container>
+
+    <AnnouncementDialog v-model="announcementVisible" :logs="announcementLogs" />
   </el-container>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { ArrowDown, Expand, Fold } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
+import { logApi } from '@/api'
+import AnnouncementDialog from '@/components/AnnouncementDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -88,6 +92,26 @@ const STORAGE_KEY = 'wiki_sidebar_collapsed'
 const collapsed = ref(
   localStorage.getItem(STORAGE_KEY) === '1' || window.innerWidth < 900
 )
+
+const announcementVisible = ref(false)
+const announcementLogs = ref([])
+
+onMounted(async () => {
+  // 只在刚登录成功时弹一次；关闭后 pending 已清零，不会重复弹
+  if (!userStore.announcementPending) {
+    return
+  }
+  userStore.announcementPending = false
+  try {
+    const { data } = await logApi.recent(5)
+    if (Array.isArray(data) && data.length) {
+      announcementLogs.value = data
+      announcementVisible.value = true
+    }
+  } catch {
+    // 公告失败不打断主流程
+  }
+})
 
 function toggleCollapse() {
   collapsed.value = !collapsed.value

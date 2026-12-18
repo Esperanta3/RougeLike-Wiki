@@ -376,7 +376,8 @@ async function save() {
 <style scoped>
 .modifier-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  /* auto-fit 会折叠空轨道，最后一行不足一整行时卡片自动拉宽补齐 */
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 14px;
   margin-top: 16px;
 }

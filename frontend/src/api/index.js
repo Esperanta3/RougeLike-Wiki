@@ -72,3 +72,8 @@ export const profileApi = {
   get: () => request.get('/profile'),
   update: (data) => request.put('/profile', data)
 }
+
+/** 操作日志（登录后公告用） */
+export const logApi = {
+  recent: (limit = 5) => request.get('/operation-logs/recent', { params: { limit } })
+}
