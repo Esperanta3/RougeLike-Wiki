@@ -111,7 +111,7 @@
 | DELETE | `/events/{id}` | 逻辑删除 | 🛡 ADMIN |
 
 **GET /events 查询参数**：`themeId`、`eventType`、`floor`（返回该层可能出现的事件，
-即 `floorMin <= floor <= floorMax`）、`keyword`、`page`、`size`。
+即 `floorMin <= floor <= floorMax`；`floor=0` 表示「岁兽残识」事件）、`keyword`、`page`、`size`。
 
 **GET /events/{id} 响应 data（节选）**
 

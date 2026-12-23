@@ -23,6 +23,7 @@
 
         <el-select v-model="query.floor" placeholder="出现层数" clearable @change="reload">
           <el-option v-for="n in 8" :key="n" :label="`第 ${n} 层`" :value="n" />
+          <el-option label="岁兽残识" :value="0" />
         </el-select>
 
         <el-input
@@ -51,7 +52,7 @@
             <el-tag size="small" effect="plain">{{ event.themeName }}</el-tag>
             <el-tag size="small" effect="plain" type="success">{{ event.eventType }}</el-tag>
             <el-tag size="small" effect="plain" type="info">
-              区域 {{ floorLabel(event.floorMin, event.floorMax) }}
+              {{ floorLabel(event.floorMin, event.floorMax) }}
             </el-tag>
           </div>
         </div>
@@ -81,7 +82,7 @@
           <el-tag size="small" effect="plain">{{ detail.themeName }}</el-tag>
           <el-tag size="small" effect="plain" type="success">{{ detail.eventType }}</el-tag>
           <el-tag size="small" effect="plain" type="info">
-            区域 {{ floorLabel(detail.floorMin, detail.floorMax) }}
+            {{ floorLabel(detail.floorMin, detail.floorMax) }}
           </el-tag>
           <el-tag size="small" effect="plain" :type="detail.repeatable === 1 ? 'warning' : 'info'">
             {{ repeatLabel(detail.repeatable) }}
@@ -147,14 +148,14 @@
         </el-form-item>
         <el-form-item label="事件类型">
           <el-select v-model="adminForm.eventType" style="width: 100%">
-            <el-option v-for="type in ['作战', '不期而遇', '安全屋', '诡意行商', '命运所指']" :key="type" :label="type" :value="type" />
+            <el-option v-for="type in ['作战', '不期而遇', '安全屋', '诡意行商', '命运所指', '传说']" :key="type" :label="type" :value="type" />
           </el-select>
         </el-form-item>
         <el-form-item label="出现层数">
           <div style="display: flex; gap: 8px; align-items: center">
-            <el-input-number v-model="adminForm.floorMin" :min="1" :max="12" controls-position="right" />
+            <el-input-number v-model="adminForm.floorMin" :min="0" :max="12" controls-position="right" />
             <span>至</span>
-            <el-input-number v-model="adminForm.floorMax" :min="1" :max="12" controls-position="right" />
+            <el-input-number v-model="adminForm.floorMax" :min="0" :max="12" controls-position="right" />
           </div>
         </el-form-item>
         <el-form-item label="剧情描述">
@@ -190,9 +191,12 @@ const userStore = useUserStore()
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
 
 function floorLabel(min, max) {
+  if (min === 0 && max === 0) {
+    return '岁兽残识'
+  }
   const start = ROMAN[min] || min
   const end = ROMAN[max] || max
-  return start === end ? String(start) : `${start}–${end}`
+  return start === end ? `区域 ${start}` : `区域 ${start}–${end}`
 }
 
 function repeatLabel(value) {

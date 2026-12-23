@@ -112,12 +112,12 @@ def main():
     modifier_id = shisui_list["data"]["records"][0]["id"]
 
     relics = call("GET", "/relics?size=1")
-    check("藏品池总量", relics["code"] == 200 and relics["data"]["total"] == 390,
+    check("藏品池总量", relics["code"] == 200 and relics["data"]["total"] == 406,
           f'{relics["data"]["total"]} 件')
     relic_id = relics["data"]["records"][0]["id"]
 
     t0 = call("GET", "/relics?size=1&rarity=t0")
-    check("按稀有度档位筛选 t0", t0["code"] == 200 and t0["data"]["total"] == 37,
+    check("按稀有度档位筛选 t0", t0["code"] == 200 and t0["data"]["total"] == 48,
           f'命中 {t0["data"]["total"]} 件')
 
     unlabeled = call("GET", "/relics?size=1&rarity=NONE")
@@ -161,7 +161,7 @@ def main():
           call("GET", f"/tokens/{coin_id}")["data"]["kind"] == "COIN")
 
     events = call("GET", "/events?size=1")
-    check("事件总量", events["code"] == 200 and events["data"]["total"] == 5,
+    check("事件总量", events["code"] == 200 and events["data"]["total"] == 66,
           f'{events["data"]["total"]} 个')
     event_id = events["data"]["records"][0]["id"]
 
@@ -174,6 +174,21 @@ def main():
     floor = call("GET", "/events?size=20&floor=6")
     check("按区域筛选事件", floor["code"] == 200 and floor["data"]["total"] >= 1,
           f'区域 VI 命中 {floor["data"]["total"]} 个')
+
+    special = call("GET", "/events?size=20&floor=0")
+    check("岁兽残识事件可筛选", special["code"] == 200 and special["data"]["total"] >= 10,
+          f'命中 {special["data"]["total"]} 个')
+
+    chart = call("GET", "/events?size=20&keyword=" + q("制图桌"))
+    chart_detail = call("GET", f"/events/{chart['data']['records'][0]['id']}")
+    check("事件详情含关联藏品", chart_detail["code"] == 200
+          and len(chart_detail["data"].get("relics", [])) >= 10,
+          f'{len(chart_detail["data"].get("relics", []))} 件藏品')
+    chart_relic_id = chart_detail["data"]["relics"][0]["relicId"]
+    chart_relic = call("GET", f"/relics/{chart_relic_id}")
+    check("藏品详情反查相关事件", chart_relic["code"] == 200
+          and len(chart_relic["data"].get("relatedEvents", [])) >= 1,
+          f'{len(chart_relic["data"].get("relatedEvents", []))} 个事件')
 
     print("\n== 2. 鉴权 ==")
     check("未登录访问受保护接口返回 401", call("GET", "/profile")["code"] == 401)

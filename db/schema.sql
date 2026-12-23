@@ -224,7 +224,7 @@ CREATE TABLE is_event (
   update_time DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deleted     TINYINT         NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
-  UNIQUE KEY uk_theme_name (theme_id, name),
+  UNIQUE KEY uk_theme_event_name (theme_id, event_type, name),
   KEY idx_event_type (event_type),
   KEY idx_floor (floor_min, floor_max),
   CONSTRAINT fk_event_theme FOREIGN KEY (theme_id) REFERENCES is_theme (id)
