@@ -14,3 +14,10 @@ export function themeClassOf(themeName) {
   }
   return ''
 }
+
+/**
+ * 易与节点是「岁的界园志异」特有的玩法，黑流树海没有易与价格。
+ */
+export function themeSupportsTradePrice(themeName) {
+  return String(themeName || '').includes('界园')
+}

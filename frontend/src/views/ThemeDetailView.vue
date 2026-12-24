@@ -8,7 +8,7 @@
           {{ theme.name }}
           <span class="theme-code">{{ theme.code }}</span>
         </h2>
-        <p class="wiki-page-desc">{{ theme.description }}</p>
+        <p class="wiki-page-desc theme-description">{{ theme.description }}</p>
       </div>
 
       <el-tabs v-model="active" class="theme-tabs">
@@ -135,6 +135,10 @@ async function load() {
 
 .theme-head .wiki-page-title {
   color: var(--theme-accent, var(--wiki-text));
+}
+
+.theme-description {
+  white-space: pre-line;
 }
 
 .theme-tabs :deep(.el-tabs__content) {

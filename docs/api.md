@@ -94,6 +94,7 @@
 
 **藏品返回字段补充**：`code`（编号）、`price`（行商价格）、`tradePrice`（易与价格）、
 `tradeable`（1 可交换 / 0 不可 / null 未标注）、`remark`、`rarityLabel`（缺失时返回「待补充」）。
+`tradePrice` 是「岁的界园志异」特有的易与价格，黑流树海的藏品详情不展示该字段。
 
 **PUT /relics/{id}**：请求体必须带 `version`（当前版本号）。版本不匹配返回 `409`，
 说明期间有他人修改，前端应提示"刷新后重试"。成功则 `version` 自动 +1。

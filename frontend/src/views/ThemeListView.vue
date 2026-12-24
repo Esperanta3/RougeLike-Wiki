@@ -173,6 +173,7 @@ function enter(theme) {
   line-height: 1.7;
   color: var(--wiki-text-secondary);
   min-height: 44px;
+  white-space: pre-line;
 }
 
 .theme-modules {

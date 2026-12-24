@@ -125,7 +125,9 @@
         <p class="detail-section-title">价格与交换</p>
         <div class="detail-text">
           <div>行商价格：<strong>{{ detail.price ?? '—' }}</strong></div>
-          <div>易与价格：<strong>{{ detail.tradePrice ?? '—' }}</strong></div>
+          <div v-if="showTradePrice">
+            易与价格：<strong>{{ detail.tradePrice ?? '—' }}</strong>
+          </div>
           <div>
             失与得交换：
             <strong v-if="detail.tradeable === 1">可交换</strong>
@@ -186,7 +188,12 @@
     <el-dialog v-model="adminFormVisible" :title="adminForm.id ? '编辑藏品' : '录入藏品'" width="600px">
       <el-form :model="adminForm" label-width="90px">
         <el-form-item label="所属主题" required>
-          <el-select v-model="adminForm.themeId" placeholder="请选择主题" style="width: 100%">
+          <el-select
+            v-model="adminForm.themeId"
+            placeholder="请选择主题"
+            style="width: 100%"
+            @change="onAdminThemeChange"
+          >
             <el-option v-for="theme in themes" :key="theme.id" :label="theme.name" :value="theme.id" />
           </el-select>
         </el-form-item>
@@ -215,7 +222,7 @@
         <el-form-item label="行商价格">
           <el-input-number v-model="adminForm.price" :min="0" :max="999" controls-position="right" />
         </el-form-item>
-        <el-form-item label="易与价格">
+        <el-form-item v-if="adminShowTradePrice" label="易与价格">
           <el-input-number v-model="adminForm.tradePrice" :min="0" :max="999" controls-position="right" />
         </el-form-item>
         <el-form-item label="可否交换">
@@ -244,7 +251,7 @@ import { ElMessage } from 'element-plus'
 import { Search, Plus, Star, StarFilled, ArrowRight } from '@element-plus/icons-vue'
 import { relicApi, themeApi } from '@/api'
 import { useUserStore } from '@/stores/user'
-import { themeClassOf } from '@/utils/theme'
+import { themeClassOf, themeSupportsTradePrice } from '@/utils/theme'
 import { floorLabel } from '@/utils/display'
 import EditRequestDialog from '@/components/EditRequestDialog.vue'
 import VersionHistoryDrawer from '@/components/VersionHistoryDrawer.vue'
@@ -307,6 +314,10 @@ const adminForm = reactive({
 })
 
 const typeOptions = computed(() => (types.value.length ? types.value : ['多元奇物', '斗争之物', '巧用珍藏']))
+const showTradePrice = computed(() => themeSupportsTradePrice(detail.value?.themeName))
+const adminShowTradePrice = computed(() =>
+  themeSupportsTradePrice(themes.value.find((theme) => theme.id === adminForm.themeId)?.name)
+)
 
 onMounted(async () => {
   const [themeRes, typeRes] = await Promise.all([themeApi.list(), relicApi.types()])
@@ -420,6 +431,12 @@ function openAdminForm(relic) {
   adminFormVisible.value = true
 }
 
+function onAdminThemeChange(themeId) {
+  if (!themeSupportsTradePrice(themes.value.find((theme) => theme.id === themeId)?.name)) {
+    adminForm.tradePrice = null
+  }
+}
+
 async function saveAdminForm() {
   if (!adminForm.name || !adminForm.themeId) {
     ElMessage.warning('名称与主题必填')
@@ -427,11 +444,15 @@ async function saveAdminForm() {
   }
   saving.value = true
   try {
+    const payload = {
+      ...adminForm,
+      tradePrice: adminShowTradePrice.value ? adminForm.tradePrice : null
+    }
     if (adminForm.id) {
-      await relicApi.update(adminForm.id, { ...adminForm })
+      await relicApi.update(adminForm.id, payload)
       ElMessage.success('已保存（版本 +1）')
     } else {
-      await relicApi.create({ ...adminForm })
+      await relicApi.create(payload)
       ElMessage.success('已录入')
     }
     adminFormVisible.value = false
