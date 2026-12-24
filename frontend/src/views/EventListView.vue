@@ -187,8 +187,8 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Search, Plus, ArrowRight } from '@element-plus/icons-vue'
 import { eventApi, themeApi } from '@/api'
@@ -205,6 +205,7 @@ const props = defineProps({
 })
 
 const userStore = useUserStore()
+const route = useRoute()
 const router = useRouter()
 
 function goToRelic(relicId) {
@@ -267,7 +268,18 @@ onMounted(async () => {
   themes.value = themeRes.data
   types.value = typeRes.data
   await loadList()
+  openFromQuery()
 })
+
+// 从藏品详情点击相关事件跳转过来时，自动打开对应事件详情
+function openFromQuery() {
+  const eventId = route.query.eventId
+  if (eventId) {
+    openDetail({ id: Number(eventId) })
+  }
+}
+
+watch(() => route.query.eventId, openFromQuery)
 
 async function loadList() {
   loading.value = true

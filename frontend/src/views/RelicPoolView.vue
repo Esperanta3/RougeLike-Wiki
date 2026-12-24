@@ -137,8 +137,17 @@
 
         <template v-if="detail.relatedEvents?.length">
           <p class="detail-section-title">出现在这些事件中</p>
-          <div v-for="event in detail.relatedEvents" :key="event.eventId" class="option-item">
-            <div class="option-content">{{ event.eventName }}</div>
+          <div
+            v-for="event in detail.relatedEvents"
+            :key="event.eventId"
+            class="option-item clickable-item"
+            title="查看事件详情"
+            @click="goToEvent(event)"
+          >
+            <div class="related-event-head">
+              <span class="option-content">{{ event.eventName }}</span>
+              <el-icon class="jump-icon"><ArrowRight /></el-icon>
+            </div>
             <div class="option-result">
               {{ event.eventType }} · {{ floorLabel(event.floorMin, event.floorMax) }} · {{ event.acquireType }}
             </div>
@@ -230,9 +239,9 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Search, Plus, Star, StarFilled } from '@element-plus/icons-vue'
+import { Search, Plus, Star, StarFilled, ArrowRight } from '@element-plus/icons-vue'
 import { relicApi, themeApi } from '@/api'
 import { useUserStore } from '@/stores/user'
 import { themeClassOf } from '@/utils/theme'
@@ -249,6 +258,7 @@ const props = defineProps({
 
 const userStore = useUserStore()
 const route = useRoute()
+const router = useRouter()
 
 function openFromQuery() {
   const relicId = route.query.relicId
@@ -342,6 +352,20 @@ async function reloadAfterRollback() {
   await Promise.all([loadList(), openDetail({ id: detail.value.id })])
 }
 
+// 与事件页“关联藏品”跳转对应，藏品详情中的相关事件也能跳回事件页并自动打开详情
+function goToEvent(event) {
+  const themeId = detail.value?.themeId
+  if (!themeId || !event?.eventId) {
+    return
+  }
+  detailVisible.value = false
+  router.push({
+    name: 'themeDetail',
+    params: { id: themeId },
+    query: { module: 'EVENT', eventId: event.eventId }
+  })
+}
+
 async function toggleFavorite(relic) {
   if (!userStore.isLogin) {
     ElMessage.warning('登录后才能收藏')
@@ -429,5 +453,33 @@ async function saveAdminForm() {
 .muted {
   font-size: 12px;
   color: var(--wiki-text-muted);
+}
+
+.clickable-item {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.clickable-item:hover {
+  border-color: var(--theme-accent, var(--wiki-accent));
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.related-event-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jump-icon {
+  flex: none;
+  color: var(--wiki-text-muted);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.clickable-item:hover .jump-icon {
+  color: var(--theme-accent, var(--wiki-accent));
+  transform: translateX(2px);
 }
 </style>

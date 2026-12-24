@@ -557,3 +557,34 @@ is_modifier(theme_id, kind, name, description)     -- kind: UTOPIA/DYSTOPIA/SHIS
   词条阶段效果回滚；
 - 前端 `npm run build` 通过；
 - 单独运行 `frontend/src/utils/diff.js` 的 Node 检查，验证字段顺序、空值与阶段数组的展示。
+
+---
+
+## 记录 18 | 2026-12-24 | 藏品详情反向跳转到事件
+
+### 1. 问题 / 需求描述
+
+事件详情里的关联藏品已经可以点击跳转到藏品页并自动打开详情，但藏品详情里的
+“出现在这些事件中”仍然只是静态列表。两个方向中只有一个方向可跳，交互不完整。
+
+### 2. 使用的 Prompt
+
+```
+事件详情点击关联藏品可以跳转到藏品详情，那么藏品详情里的相关事件也应该可以点击，
+跳回事件页并自动打开对应的事件详情。沿用之前的 query 参数方案，保持主题内上下文。
+```
+
+### 3. 实现
+
+- `RelicPoolView.vue`：相关事件条目加悬停态、箭头图标和 `goToEvent(event)`，
+  点击后关闭藏品详情抽屉，携带 `module=EVENT&eventId=事件id` 跳转到当前主题页；
+- `EventListView.vue`：从路由查询参数读取 `eventId`，在页面挂载或参数变化时自动调用
+  `openDetail()`，与之前 `relicId` 自动打开藏品详情的做法保持一致；
+- `ThemeDetailView.vue` 已有对 `route.query.module` 的同步逻辑，复用即可完成页签切换；
+- 两个方向都只改变当前主题页的 query，不新增接口，也不改变数据结构。
+
+### 4. 验证
+
+- 前端 `npm run build` 通过；
+- 检查导航参数：事件 → 藏品使用 `module=RELIC&relicId=...`，藏品 → 事件使用
+  `module=EVENT&eventId=...`，两个方向的 query 不会互相残留。
