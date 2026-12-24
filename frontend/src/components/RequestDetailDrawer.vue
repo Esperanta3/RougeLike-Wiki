@@ -23,6 +23,11 @@
       </template>
 
       <p class="detail-section-title">字段差异</p>
+      <p v-if="request.action === 'UPDATE'" class="diff-scope">
+        仅显示本次申请提交修改的字段，未列出的字段不会被改动。
+      </p>
+      <p v-else-if="request.action === 'CREATE'" class="diff-scope">以下为申请新增的数据。</p>
+      <p v-else-if="request.action === 'DELETE'" class="diff-scope">申请删除整条数据，不涉及字段级差异。</p>
       <el-table :data="diffs" size="small" border empty-text="没有字段差异">
         <el-table-column prop="field" label="字段" width="110" />
         <el-table-column label="修改前">
@@ -73,7 +78,9 @@ const statusType = computed(
 
 // 逐字段对比 before / after，只展示真正变化的部分
 const diffs = computed(() =>
-  props.request ? diffSnapshots(props.request.beforeJson, props.request.afterJson) : []
+  props.request
+    ? diffSnapshots(props.request.beforeJson, props.request.afterJson, { onlyAfterKeys: true })
+    : []
 )
 </script>
 
@@ -88,5 +95,12 @@ const diffs = computed(() =>
   color: #d6f546;
   font-weight: 600;
   word-break: break-all;
+}
+
+.diff-scope {
+  margin: -2px 0 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--wiki-text-muted);
 }
 </style>

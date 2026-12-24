@@ -5,11 +5,12 @@
     python scripts/smoke_test.py
 
 覆盖：公开查询与筛选 → 登录鉴权 → 401/403 边界 → 藏品修改申请与审核落库
-      → 版本快照 → 版本 diff 所需快照 → 管理员回滚 → 通宝修改申请
-      → 重复审核与乐观锁冲突。
+      → 字段白名单与可空字段清空 → 版本快照 → 版本 diff 所需快照 → 管理员回滚
+      → 通宝/零件/词条修改申请 → 重复审核与乐观锁冲突。
 
-注意：脚本会真实修改一条藏品和一条通宝，跑完想恢复初始数据请重新执行
-      db/real_data.sql。
+注意：脚本会真实修改藏品、通宝、零件、词条，并生成审核申请和版本快照；
+      建议在独立测试库运行。跑完想恢复初始数据请重新执行 db/real_data.sql
+      （会清空审核申请与版本记录）。
 """
 
 import json
@@ -250,19 +251,46 @@ def main():
     check("修改已落库", "（冒烟测试校准）" in (after["data"]["effect"] or ""))
     check("版本号 +1（乐观锁生效）", after["data"]["version"] == old_version + 1,
           f'{old_version} -> {after["data"]["version"]}')
+    check("未提交的字段不会被清空",
+          all(after["data"].get(key) == before["data"].get(key)
+              for key in ["name", "code", "rarity", "relicType", "price", "tradePrice", "tradeable", "remark"]))
 
     revisions = call("GET", f"/edit-requests/revisions?targetType=RELIC&targetId={relic_id}")
     check("生成了版本快照", revisions["code"] == 200 and len(revisions["data"]) == 1,
           f'v{revisions["data"][0]["versionNo"]}' if revisions["data"] else "无")
 
+    new_code = "T" + str(relic_id)
+    forbidden_theme = 1 if before["data"]["themeId"] == 2 else 2
     second = call("POST", "/edit-requests", {
         "targetType": "RELIC",
         "targetId": relic_id,
         "action": "UPDATE",
-        "after": {"effect": after["data"]["effect"] + "（冒烟测试第二版）"},
+        "after": {
+            "effect": after["data"]["effect"] + "（冒烟测试第二版）",
+            "code": new_code,
+            "rarity": "t1",
+            "relicType": "冒烟测试类型",
+            "price": 77,
+            "tradePrice": 88,
+            "tradeable": 0,
+            "remark": "冒烟测试备注",
+            # 下面这些字段不能由普通用户通过修改申请提交
+            "id": 999999,
+            "themeId": forbidden_theme,
+            "version": 999,
+            "status": 0,
+            "deleted": 1
+        },
         "reason": "冒烟测试：生成第二个历史版本"
     }, token=user_token)
     check("提交藏品第二版修改申请", second["code"] == 200, f'申请 id={second.get("data")}')
+
+    pending2 = call("GET", "/edit-requests/pending?size=50", token=admin_token)
+    item2 = next((r for r in pending2["data"]["records"] if r["id"] == second["data"]), None)
+    after2 = json.loads(item2["afterJson"]) if item2 and item2.get("afterJson") else {}
+    check("修改申请只保留白名单字段",
+          all(key not in after2 for key in ["id", "themeId", "version", "status", "deleted"])
+          and "price" in after2 and "tradePrice" in after2)
 
     second_review = call("POST", f'/edit-requests/{second["data"]}/review',
                          {"approved": True, "comment": "第二版通过"}, token=admin_token)
@@ -270,6 +298,19 @@ def main():
 
     second_after = call("GET", f"/relics/{relic_id}", token=user_token)
     check("第二版内容已落库", "（冒烟测试第二版）" in (second_after["data"]["effect"] or ""))
+    check("编号/稀有度/类型等字段可经审核修改",
+          second_after["data"].get("code") == new_code
+          and second_after["data"].get("rarity") == "t1"
+          and second_after["data"].get("relicType") == "冒烟测试类型")
+    check("价格/交换/备注可经审核修改",
+          second_after["data"].get("price") == 77
+          and second_after["data"].get("tradePrice") == 88
+          and second_after["data"].get("tradeable") == 0
+          and second_after["data"].get("remark") == "冒烟测试备注")
+    check("越权字段不会落库",
+          second_after["data"]["id"] == relic_id
+          and second_after["data"]["themeId"] == before["data"]["themeId"]
+          and second_after["data"]["version"] == old_version + 2)
 
     revisions = call("GET", f"/edit-requests/revisions?targetType=RELIC&targetId={relic_id}")
     check("藏品生成了两个版本快照",
@@ -297,6 +338,14 @@ def main():
     check("回滚恢复第一版内容",
           "冒烟测试第二版" not in (rolled_after["data"]["effect"] or "")
           and "（冒烟测试校准）" in (rolled_after["data"]["effect"] or ""))
+    check("回滚恢复编号/稀有度/价格等字段",
+          rolled_after["data"].get("code") == before["data"].get("code")
+          and rolled_after["data"].get("rarity") == before["data"].get("rarity")
+          and rolled_after["data"].get("relicType") == before["data"].get("relicType")
+          and rolled_after["data"].get("price") == before["data"].get("price")
+          and rolled_after["data"].get("tradePrice") == before["data"].get("tradePrice")
+          and rolled_after["data"].get("tradeable") == before["data"].get("tradeable")
+          and rolled_after["data"].get("remark") == before["data"].get("remark"))
     check("回滚使实体版本号继续递增",
           rolled_after["data"]["version"] == second_after["data"]["version"] + 1,
           f'{second_after["data"]["version"]} -> {rolled_after["data"]["version"]}')
@@ -317,6 +366,29 @@ def main():
         "version": old_version
     }, token=admin_token)
     check("管理员用过期版本号修改返回 409", stale["code"] == 409, stale["message"])
+
+    clear_submitted = call("POST", "/edit-requests", {
+        "targetType": "RELIC",
+        "targetId": relic_id,
+        "action": "UPDATE",
+        "after": {"rarity": None, "price": None, "tradePrice": None, "tradeable": None, "code": ""},
+        "reason": "冒烟测试：验证可空字段能被清空"
+    }, token=user_token)
+    check("提交清空可空字段申请", clear_submitted["code"] == 200,
+          f'申请 id={clear_submitted.get("data")}')
+
+    clear_review = call("POST", f'/edit-requests/{clear_submitted["data"]}/review',
+                        {"approved": True, "comment": "清空通过"}, token=admin_token)
+    check("清空申请审核通过", clear_review["code"] == 200, clear_review["message"])
+
+    cleared = call("GET", f"/relics/{relic_id}", token=user_token)
+    check("可空字段可以被申请清空",
+          cleared["data"].get("rarity") is None
+          and cleared["data"].get("price") is None
+          and cleared["data"].get("tradePrice") is None
+          and cleared["data"].get("tradeable") is None
+          and cleared["data"].get("code") is None,
+          f'rarity={cleared["data"].get("rarity")}, price={cleared["data"].get("price")}')
 
     print("\n== 4. 通宝修改申请 → 审核落库 ==")
     coin_before = call("GET", f"/tokens/{coin_id}")

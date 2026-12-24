@@ -174,6 +174,7 @@
       v-model="editRequestVisible"
       target-type="RELIC"
       :target="detail"
+      :relic-types="types"
       @submitted="detailVisible = false"
     />
     <VersionHistoryDrawer

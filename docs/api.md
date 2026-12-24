@@ -221,6 +221,23 @@
 > `before` 快照由服务端现场读取生成，**不接受前端传入**——否则申请人可以伪造"原内容"
 > 来掩盖自己的改动。
 
+**UPDATE 的 `after` 是补丁语义**：
+
+- 只传本次要修改的字段，**未出现的字段保持原值**，不会被清空；
+- 显式传 `null` 表示清空该可空字段（例如稀有度、价格、可否交换）；
+- 服务端按目标类型过滤白名单字段，`id / version / themeId / status / deleted` 等不能通过修改申请写入；
+- 当前允许的字段如下：
+
+| targetType | 可修改字段 |
+|---|---|
+| `RELIC` | `name`、`code`、`description`、`effect`、`rarity`、`relicType`、`price`、`tradePrice`、`tradeable`、`remark` |
+| `EVENT` | `name`、`description`、`floorMin`、`floorMax` |
+| `COIN` / `PART` | `description`、`effect` |
+| `MODIFIER` | `description`、`stages` |
+
+> 审核抽屉只展示 `after` 中出现的字段；未出现在申请中的字段即使不出现在差异表里，
+> 也不会在审核通过时被覆盖。
+
 **POST /edit-requests/{id}/review**
 
 ```json
@@ -229,7 +246,7 @@
 
 审核通过时的服务端动作（同一事务）：
 1. 条件更新申请状态 `PENDING → APPROVED`，抢不到则返回 `409`（防两个管理员重复通过）；
-2. 把 `after` 合并到主表当前数据上并更新（带乐观锁）；
+2. 按白名单把 `after` 的字段合并到主表当前数据上并更新（带乐观锁；显式 `null` 会真正清空字段）；
 3. 写入 `is_revision` 版本快照（版本号 = 该目标已有最大版本 + 1）；
 4. 申请人贡献分 +10，头衔按分数重算。
 

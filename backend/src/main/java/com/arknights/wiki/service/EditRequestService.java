@@ -39,6 +39,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -61,6 +62,24 @@ public class EditRequestService {
                     WikiDict.TARGET_PART, WikiDict.TARGET_MODIFIER);
     private static final Set<String> ACTIONS =
             Set.of(WikiDict.ACTION_CREATE, WikiDict.ACTION_UPDATE, WikiDict.ACTION_DELETE);
+
+    /**
+     * 修改申请允许提交的字段白名单。
+     *
+     * <p>即使有人绕过前端直接调接口，也不能借修改申请改 id、版本号、主题、
+     * 发布状态或删除标记，避免“审核通过”变成任意字段覆写。</p>
+     */
+    private static final Map<String, Set<String>> UPDATE_FIELDS = Map.of(
+            WikiDict.TARGET_RELIC, Set.of("name", "code", "description", "effect", "rarity",
+                    "relicType", "price", "tradePrice", "tradeable", "remark"),
+            WikiDict.TARGET_EVENT, Set.of("name", "description", "floorMin", "floorMax"),
+            WikiDict.TARGET_COIN, Set.of("description", "effect"),
+            WikiDict.TARGET_PART, Set.of("description", "effect"),
+            WikiDict.TARGET_MODIFIER, Set.of("description", "stages")
+    );
+
+    /** 修改申请补丁专用：保留显式 null（表示清空字段），不套用全局的 non_null 配置。 */
+    private static final ObjectMapper PATCH_WRITER = new ObjectMapper();
 
     private final IsEditRequestMapper requestMapper;
     private final IsRelicMapper relicMapper;
@@ -87,6 +106,11 @@ public class EditRequestService {
         }
         if (!ACTIONS.contains(action)) {
             throw new BizException("不支持的操作类型: " + action);
+        }
+
+        Map<String, Object> after = dto.getAfter();
+        if (WikiDict.ACTION_UPDATE.equals(action)) {
+            after = allowedUpdatePatch(targetType, after);
         }
 
         String beforeJson = null;
@@ -123,7 +147,8 @@ public class EditRequestService {
         request.setTargetName(targetName);
         request.setAction(action);
         request.setBeforeJson(beforeJson);
-        request.setAfterJson(WikiDict.ACTION_DELETE.equals(action) ? null : writeJson(dto.getAfter()));
+        request.setAfterJson(WikiDict.ACTION_DELETE.equals(action) ? null
+                : WikiDict.ACTION_UPDATE.equals(action) ? writePatchJson(after) : writeJson(after));
         request.setReason(dto.getReason());
         request.setStatus(WikiDict.STATUS_PENDING);
         requestMapper.insert(request);
@@ -329,14 +354,32 @@ public class EditRequestService {
         // 这样别人先改过的字段不会被这次提交悄悄覆盖回去。
         Map<String, Object> patch = readJson(request.getAfterJson(), new TypeReference<Map<String, Object>>() {
         });
+        patch = allowedUpdatePatch(targetType, patch);
         if (WikiDict.TARGET_RELIC.equals(targetType)) {
             IsRelic current = relicMapper.selectById(request.getTargetId());
             if (current == null) {
                 throw BizException.notFound("藏品已被删除，申请无法落库");
             }
             IsRelic merged = merge(current, patch, IsRelic.class);
-            merged.setUpdateBy(request.getUserId());
-            int rows = relicMapper.updateById(merged);
+            validateRelic(merged);
+            // 显式 set 而不是 updateById：价格、稀有度、可否交换等字段允许被清空为 null，
+            // MyBatis-Plus 默认的更新策略会忽略实体里的 null 值。
+            int rows = relicMapper.update(null, Wrappers.<IsRelic>lambdaUpdate()
+                    .eq(IsRelic::getId, current.getId())
+                    .eq(IsRelic::getVersion, current.getVersion())
+                    .set(IsRelic::getCode, merged.getCode())
+                    .set(IsRelic::getName, merged.getName())
+                    .set(IsRelic::getDescription, merged.getDescription())
+                    .set(IsRelic::getEffect, merged.getEffect())
+                    .set(IsRelic::getRarity, merged.getRarity())
+                    .set(IsRelic::getRelicType, merged.getRelicType())
+                    .set(IsRelic::getPrice, merged.getPrice())
+                    .set(IsRelic::getTradePrice, merged.getTradePrice())
+                    .set(IsRelic::getTradeable, merged.getTradeable())
+                    .set(IsRelic::getRemark, merged.getRemark())
+                    .set(IsRelic::getVersion, current.getVersion() + 1)
+                    .set(IsRelic::getUpdateBy, request.getUserId())
+                    .set(IsRelic::getUpdateTime, LocalDateTime.now()));
             if (rows == 0) {
                 throw BizException.conflict("藏品已被他人修改，本条申请需重新提交");
             }
@@ -741,6 +784,65 @@ public class EditRequestService {
         }).toList();
     }
 
+    /**
+     * 过滤修改申请中的字段：只保留目标类型允许编辑的字段，
+     * 并把“只改了一个字段”的语义固定下来，避免未提交的字段被当成清空。
+     */
+    private Map<String, Object> allowedUpdatePatch(String targetType, Map<String, Object> after) {
+        Set<String> allowed = UPDATE_FIELDS.get(targetType);
+        if (allowed == null) {
+            throw new BizException("不支持的修改目标类型: " + targetType);
+        }
+        Map<String, Object> patch = new LinkedHashMap<>();
+        if (after != null) {
+            after.forEach((key, value) -> {
+                if (allowed.contains(key)) {
+                    patch.put(key, value);
+                }
+            });
+        }
+        if (patch.isEmpty()) {
+            throw new BizException("没有可修改的字段");
+        }
+        if (patch.containsKey("name")) {
+            Object name = patch.get("name");
+            if (!(name instanceof String text) || !StringUtils.hasText(text)) {
+                throw new BizException("名称不能为空");
+            }
+        }
+        return patch;
+    }
+
+    /**
+     * 校验套用修改申请后的藏品字段，并对可空字段做归一化。
+     */
+    private void validateRelic(IsRelic relic) {
+        if (!StringUtils.hasText(relic.getName())) {
+            throw new BizException("藏品名称不能为空");
+        }
+        if (!StringUtils.hasText(relic.getRelicType())) {
+            throw new BizException("藏品类目不能为空");
+        }
+        if (relic.getRarity() != null && relic.getRarity().isBlank()) {
+            relic.setRarity(null);
+        }
+        if (StringUtils.hasText(relic.getRarity()) && !relic.getRarity().matches("^t[0-9]$")) {
+            throw new BizException("稀有度只能是 t0-t3，或留空表示未标注");
+        }
+        if (relic.getCode() != null && relic.getCode().isBlank()) {
+            relic.setCode(null);
+        }
+        if (relic.getPrice() != null && relic.getPrice() < 0) {
+            throw new BizException("行商价格不能为负数");
+        }
+        if (relic.getTradePrice() != null && relic.getTradePrice() < 0) {
+            throw new BizException("易与价格不能为负数");
+        }
+        if (relic.getTradeable() != null && relic.getTradeable() != 0 && relic.getTradeable() != 1) {
+            throw new BizException("可否交换只能是 1、0 或未标注");
+        }
+    }
+
     private <T> T merge(T current, Map<String, Object> patch, Class<T> type) {
         Map<String, Object> base = objectMapper.convertValue(current, new TypeReference<Map<String, Object>>() {
         });
@@ -754,6 +856,21 @@ public class EditRequestService {
         }
         try {
             return objectMapper.writeValueAsString(value);
+        } catch (Exception e) {
+            throw new BizException("内容序列化失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 修改申请的 after 是一份补丁，值为 null 的键必须保留：
+     * 它表示“把该字段清空”，不能被全局的 non_null 序列化配置省掉。
+     */
+    private String writePatchJson(Object value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            return PATCH_WRITER.writeValueAsString(value);
         } catch (Exception e) {
             throw new BizException("内容序列化失败: " + e.getMessage());
         }

@@ -58,11 +58,16 @@ export function formatValue(field, value) {
  * 对比两个快照，只返回真正变化的字段。
  *
  * before 传空对象时可用于展示某版本的完整内容（例如历史中的第一个版本）。
+ *
+ * 修改申请的 after 是“补丁”而不是完整记录：没提交的字段表示不修改，
+ * 不是清空。因此审核时传 onlyAfterKeys=true，只检查补丁里出现的字段。
  */
-export function diffSnapshots(beforeInput, afterInput) {
+export function diffSnapshots(beforeInput, afterInput, { onlyAfterKeys = false } = {}) {
   const before = parseSnapshot(beforeInput)
   const after = parseSnapshot(afterInput)
-  const keys = new Set([...Object.keys(before), ...Object.keys(after)])
+  const keys = onlyAfterKeys
+    ? new Set(Object.keys(after))
+    : new Set([...Object.keys(before), ...Object.keys(after)])
   const fieldOrder = Object.keys(FIELD_LABELS)
   return [...keys]
     .filter((key) => FIELD_LABELS[key])
