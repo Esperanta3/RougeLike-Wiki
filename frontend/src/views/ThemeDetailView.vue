@@ -91,6 +91,15 @@ const active = ref('')
 
 onMounted(load)
 watch(() => route.params.id, load)
+// 从事件详情点击藏品跳转过来时，只改 query 不换路由组件，需要同步页签
+watch(
+  () => route.query.module,
+  (module) => {
+    if (module && theme.value?.modules?.some((item) => item.code === module)) {
+      active.value = module
+    }
+  }
+)
 
 async function load() {
   loading.value = true

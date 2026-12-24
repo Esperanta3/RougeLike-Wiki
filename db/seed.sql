@@ -30,8 +30,9 @@ INSERT INTO is_theme (id, code, name, description, cover_url, sort_order, status
 INSERT INTO is_theme_module (theme_id, module_code, module_name, sort_order, enabled) VALUES
 -- 岁的界园志异
 (1, 'RELIC', '收藏品', 1, 1),
-(1, 'COIN',  '通宝',   2, 1),
-(1, 'SHISUI', '岁时',  3, 1),
+(1, 'EVENT', '事件',   2, 1),
+(1, 'COIN',  '通宝',   3, 1),
+(1, 'SHISUI', '岁时',  4, 1),
 -- 沉沦者的黑流树海
 (2, 'RELIC', '收藏品',  1, 1),
 (2, 'EVENT', '事件',    2, 1),

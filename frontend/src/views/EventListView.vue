@@ -105,10 +105,18 @@
 
         <p class="detail-section-title">可能获得的藏品</p>
         <div v-if="detail.relics?.length">
-          <div v-for="relic in detail.relics" :key="relic.relicId" class="option-item">
+          <div
+            v-for="relic in detail.relics"
+            :key="relic.relicId"
+            class="option-item clickable-item"
+            @click="goToRelic(relic.relicId)"
+          >
             <div style="display: flex; justify-content: space-between; align-items: center">
               <span class="option-content">{{ relic.name }}</span>
-              <span class="rarity-tag" :class="`rarity-${relic.rarity}`">{{ relic.rarityLabel }}</span>
+              <span style="display: flex; align-items: center; gap: 6px">
+                <span class="rarity-tag" :class="`rarity-${relic.rarity || 'none'}`">{{ relic.rarityLabel }}</span>
+                <el-icon class="jump-icon"><ArrowRight /></el-icon>
+              </span>
             </div>
             <div class="option-result">
               {{ relic.acquireType }}
@@ -172,6 +180,7 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Search, Plus, ArrowRight } from '@element-plus/icons-vue'
 import { eventApi, themeApi } from '@/api'
@@ -186,6 +195,19 @@ const props = defineProps({
 })
 
 const userStore = useUserStore()
+const router = useRouter()
+
+function goToRelic(relicId) {
+  if (!detail.value?.themeId) {
+    return
+  }
+  detailVisible.value = false
+  router.push({
+    name: 'themeDetail',
+    params: { id: detail.value.themeId },
+    query: { module: 'RELIC', relicId }
+  })
+}
 
 // 数据源里的「出现层数」写作「区域III至区域V」，这里换算成罗马数字展示
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
@@ -330,6 +352,26 @@ async function saveAdminForm() {
   margin-top: 18px;
   display: flex;
   justify-content: flex-end;
+}
+
+.clickable-item {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.clickable-item:hover {
+  border-color: var(--theme-accent, var(--wiki-accent));
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.jump-icon {
+  color: var(--wiki-text-muted);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.clickable-item:hover .jump-icon {
+  color: var(--theme-accent, var(--wiki-accent));
+  transform: translateX(2px);
 }
 
 .muted {

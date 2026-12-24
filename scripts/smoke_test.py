@@ -76,7 +76,9 @@ def main():
 
     theme_jy = call("GET", "/themes/1")
     codes_jy = [m["code"] for m in theme_jy["data"]["modules"]]
-    check("界园的模块由数据决定", codes_jy == ["RELIC", "COIN", "SHISUI"], "、".join(codes_jy))
+    check("界园的模块由数据决定", codes_jy == ["RELIC", "EVENT", "COIN", "SHISUI"], "、".join(codes_jy))
+    event_module = next(m for m in theme_jy["data"]["modules"] if m["code"] == "EVENT")
+    check("界园事件条目数准确", event_module["count"] == 39, f'事件 {event_module["count"]} 个')
     relic_module = next(m for m in theme_jy["data"]["modules"] if m["code"] == "RELIC")
     check("模块条目数准确", relic_module["count"] == 294, f'收藏品 {relic_module["count"]} 件')
     shisui = next(m for m in theme_jy["data"]["modules"] if m["code"] == "SHISUI")
@@ -112,7 +114,7 @@ def main():
     modifier_id = shisui_list["data"]["records"][0]["id"]
 
     relics = call("GET", "/relics?size=1")
-    check("藏品池总量", relics["code"] == 200 and relics["data"]["total"] == 406,
+    check("藏品池总量", relics["code"] == 200 and relics["data"]["total"] == 407,
           f'{relics["data"]["total"]} 件')
     relic_id = relics["data"]["records"][0]["id"]
 
@@ -189,6 +191,11 @@ def main():
     check("藏品详情反查相关事件", chart_relic["code"] == 200
           and len(chart_relic["data"].get("relatedEvents", [])) >= 1,
           f'{len(chart_relic["data"].get("relatedEvents", []))} 个事件')
+
+    lone = call("GET", "/events?size=20&keyword=" + q("独活"))
+    lone_detail = call("GET", f"/events/{lone['data']['records'][0]['id']}")
+    check("同行者已关联到独活事件", any(r["name"] == "同行者" for r in lone_detail["data"].get("relics", [])),
+          f'{len(lone_detail["data"].get("relics", []))} 件关联藏品')
 
     print("\n== 2. 鉴权 ==")
     check("未登录访问受保护接口返回 401", call("GET", "/profile")["code"] == 401)

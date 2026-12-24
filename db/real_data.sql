@@ -1,8 +1,8 @@
 /* ============================================================
  *  真实业务数据（由 scripts/import_xlsx.py 生成，请勿手改）
  *  来源：藏品的黑流树海 / 岁的界园志异 两份数据表
- *  藏品 406 件 / 通宝 40 枚 / 零件 20 件 / 事件 66 个
- *  事件-藏品关联 78 条
+ *  藏品 407 件 / 通宝 40 枚 / 零件 20 件 / 事件 66 个
+ *  事件-藏品关联 79 条
  *  环境词条 30 条（乌托邦 8 / 实托邦 10 / 岁时 12）
  * ============================================================ */
 USE arknights_wiki;
@@ -20,7 +20,7 @@ TRUNCATE TABLE is_modifier_stage;
 TRUNCATE TABLE is_modifier;
 SET FOREIGN_KEY_CHECKS = 1;
 
--- 藏品 406 件
+-- 藏品 407 件
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (1, 1, '1', '皮特水果什锦', NULL, '可携带干员+3，所有我方单位的攻击力、防御力和生命值+3%', NULL, '多元奇物', 16, NULL, 1, NULL);
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (2, 1, '2', '精选兽肉罐头', NULL, '可携带干员+1，所有我方单位每秒回复3点生命', NULL, '多元奇物', 8, NULL, 1, NULL);
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (3, 1, '3', '地形图', NULL, '可同时部署人数+1，所有我方单位的防御力+4%', NULL, '多元奇物', 8, NULL, 1, NULL);
@@ -101,7 +101,7 @@ INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, rel
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (78, 1, '78', '残破合影', NULL, '所有敌方单位的生命-4%，防御力-8%', NULL, '斗争之物', 8, NULL, 1, NULL);
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (79, 1, '79', '迷迭香之拥', NULL, '所有敌方单位的生命-10%，防御力-20%', NULL, '斗争之物', 12, NULL, 1, NULL);
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (80, 1, '80', '“黑夜呢喃”', NULL, '所有敌方单位的生命-10%', NULL, '斗争之物', 8, NULL, 1, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (81, 1, '81', '“大静谧”', NULL, '所有敌方单位的生命-20%', NULL, '斗争之物', 16, NULL, 1, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (81, 1, '81', '《大静谧》', NULL, '所有敌方单位的生命-20%', NULL, '斗争之物', 16, NULL, 1, NULL);
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (82, 1, '82', '难闻的止血剂', NULL, '所有我方单位的生命+20%，【伺烛客】额外+10%', NULL, '斗争之物', 8, NULL, 1, NULL);
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (83, 1, '83', '未知仪器', NULL, '所有我方单位的生命+50%，【伺烛客】额外+30%', NULL, '斗争之物', 16, NULL, 1, NULL);
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (84, 1, '84', '活玫瑰', NULL, '所有我方单位受到的治疗和生命回复效果+20%', NULL, '斗争之物', 8, NULL, 1, NULL);
@@ -403,31 +403,32 @@ INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, rel
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (380, 2, '086', '仇名录', NULL, '我方干员的攻击力+2%，每击倒一名敌人永久额外+0.2%（最高+200%）', 't0', '巧用珍藏', 16, NULL, NULL, '可以在“湖中仙女”、“制图桌”事件获得');
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (381, 2, '087', '厄运火杆', NULL, '与“居民”作战时，敌人生命-40%，且作战胜利后所有干员的攻击速度永久+10', 't1', '巧用珍藏', 12, NULL, NULL, NULL);
 INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (382, 2, '088', '源私钥', NULL, '立刻获得99源石锭，在部分事件中能发挥特殊的作用', 't2', '巧用珍藏', 16, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (383, 2, '089', '支援补给站', NULL, '每次战斗中携带1个便携式补给站', 't2', '支援道具', 8, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (384, 2, '090', '支援地雷组', NULL, '每次战斗中携带3个干扰地雷', 't2', '支援道具', 8, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (385, 2, '091', '支援轰隆隆', NULL, '每次战斗中携带2个轰隆隆先生', 't2', '支援道具', 8, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (386, 2, '092', '支援起重机', NULL, '每次战斗中携带2个雪雉的安全起重机', 't2', '支援道具', 8, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (387, 2, '093', '支援防暴桩', NULL, '每次战斗中携带2个防暴桩', 't2', '支援道具', 8, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (388, 2, '094', '支援雾机', NULL, '每次战斗中携带1个失修舞台雾机', 't2', '支援道具', 8, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (389, 2, '095', '沙盘α', NULL, '我方单位部署费用+2，让探索开启不同的方向，同时持有【沙盘β】可以揭示源阶方的所在位置', NULL, '叙事珍奇', 2, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (390, 2, '096', '沙盘β', NULL, '我方单位部署费用+3，让探索开启不同的方向，同时持有【沙盘α】可以揭示源阶方的所在位置', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (391, 2, '097', '怦然信标', NULL, '所有敌人的生命+20%，我方单位的生命-40%，让探索开启不同的方向', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (392, 2, '098', '击坠“神明”', NULL, '可以在特殊节点中，使“玻利瓦尔，症结之核”首次释放“灾厄之口”时不摧毁“危朽”', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (393, 2, '099', '湮没“光明”', NULL, '可以在特殊节点中，使“玻利瓦尔，症结之核”的“灾厄之口”伤害降低', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (394, 2, '100', '焚毁“光明”', NULL, '可以在特殊节点中，使“玻利瓦尔，症结之核”的“灾厄之口”无法封锁待部署区', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (395, 2, '101', '谒日之祈', NULL, '区域III血色空脉及后续区域中出现熄日余径，探险者会出现在熄日余径的战斗中，血色空脉中的险路恶敌变得更加艰难', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (396, 2, '102', '祭日之契', NULL, '不再出现熄日余径，所有干员再部署时间+50%，使用加工品移动后使其损毁；让探索开启不同的方向', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (397, 2, '103', '破碎噩兆', NULL, '探险者重新出现在熄日余径的战斗中', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (398, 2, '104', '生命蓝图', NULL, '敌方单位攻击、移速+30%，最大生命值+50%，精英和领袖敌人登场30秒内受到的物理和法术伤害-50%，盲目者所见中的险路恶敌出现额外敌人', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (399, 2, '105', '“文明的存续”', NULL, '所有敌方单位受到的真实伤害+150%', 't0', '泰拉之密', 16, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (400, 2, '106', '“荣耀套餐”', NULL, '我方单位被击倒时，对周围四格的敌人造成6秒晕眩', 't1', '泰拉之密', 12, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (401, 2, '107', '“时光之末”', NULL, '仅一次，在非区域最终战斗和领袖战中失败时不结束探索，目标生命+1并继续下一步行动', 't1', '泰拉之密', 16, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (402, 2, '108', '“小格兰法洛”', NULL, '每次敌人进入保护目标点时，立刻对全场所有敌人造成5秒晕眩', 't1', '泰拉之密', 12, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (403, 2, '109', '“碎片大厦的回忆”', NULL, '每次敌人进入保护目标点时，立刻对全场所有敌人造成5000点真实伤害', 't1', '泰拉之密', 16, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (404, 2, '110', '人事部铜印', NULL, '随机临时招募1名5星干员，且直接就是已进阶的状态', 't2', '泰拉之密', 8, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (405, 2, '111', '博士银印', NULL, '随机临时招募1名6星干员，且直接就是已进阶的状态', 't0', '泰拉之密', 16, NULL, NULL, NULL);
-INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (406, 2, '112', '彩虹翁', NULL, '每次敌人进入保护目标点时，使随机一名再部署中的单位当前再部署时间减为0', 't1', '泰拉之密', 12, NULL, NULL, NULL);
-ALTER TABLE is_relic AUTO_INCREMENT = 407;
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (383, 2, '089', '同行者', NULL, '应急助力节点中招募所需源石锭-50%，应急干员的生命值、攻击力和防御力+40%', 't1', '巧用珍藏', 12, NULL, NULL, '在“独活”事件中获取');
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (384, 2, '090', '支援补给站', NULL, '每次战斗中携带1个便携式补给站', 't2', '支援道具', 8, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (385, 2, '091', '支援地雷组', NULL, '每次战斗中携带3个干扰地雷', 't2', '支援道具', 8, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (386, 2, '092', '支援轰隆隆', NULL, '每次战斗中携带2个轰隆隆先生', 't2', '支援道具', 8, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (387, 2, '093', '支援起重机', NULL, '每次战斗中携带2个雪雉的安全起重机', 't2', '支援道具', 8, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (388, 2, '094', '支援防暴桩', NULL, '每次战斗中携带2个防暴桩', 't2', '支援道具', 8, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (389, 2, '095', '支援雾机', NULL, '每次战斗中携带1个失修舞台雾机', 't2', '支援道具', 8, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (390, 2, '096', '沙盘α', NULL, '我方单位部署费用+2，让探索开启不同的方向，同时持有【沙盘β】可以揭示源阶方的所在位置', NULL, '叙事珍奇', 2, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (391, 2, '097', '沙盘β', NULL, '我方单位部署费用+3，让探索开启不同的方向，同时持有【沙盘α】可以揭示源阶方的所在位置', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (392, 2, '098', '怦然信标', NULL, '所有敌人的生命+20%，我方单位的生命-40%，让探索开启不同的方向', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (393, 2, '099', '击坠“神明”', NULL, '可以在特殊节点中，使“玻利瓦尔，症结之核”首次释放“灾厄之口”时不摧毁“危朽”', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (394, 2, '100', '湮没“光明”', NULL, '可以在特殊节点中，使“玻利瓦尔，症结之核”的“灾厄之口”伤害降低', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (395, 2, '101', '焚毁“光明”', NULL, '可以在特殊节点中，使“玻利瓦尔，症结之核”的“灾厄之口”无法封锁待部署区', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (396, 2, '102', '谒日之祈', NULL, '区域III血色空脉及后续区域中出现熄日余径，探险者会出现在熄日余径的战斗中，血色空脉中的险路恶敌变得更加艰难', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (397, 2, '103', '祭日之契', NULL, '不再出现熄日余径，所有干员再部署时间+50%，使用加工品移动后使其损毁；让探索开启不同的方向', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (398, 2, '104', '破碎噩兆', NULL, '探险者重新出现在熄日余径的战斗中', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (399, 2, '105', '生命蓝图', NULL, '敌方单位攻击、移速+30%，最大生命值+50%，精英和领袖敌人登场30秒内受到的物理和法术伤害-50%，盲目者所见中的险路恶敌出现额外敌人', NULL, '叙事珍奇', NULL, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (400, 2, '106', '“文明的存续”', NULL, '所有敌方单位受到的真实伤害+150%', 't0', '泰拉之密', 16, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (401, 2, '107', '“荣耀套餐”', NULL, '我方单位被击倒时，对周围四格的敌人造成6秒晕眩', 't1', '泰拉之密', 12, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (402, 2, '108', '“时光之末”', NULL, '仅一次，在非区域最终战斗和领袖战中失败时不结束探索，目标生命+1并继续下一步行动', 't1', '泰拉之密', 16, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (403, 2, '109', '“小格兰法洛”', NULL, '每次敌人进入保护目标点时，立刻对全场所有敌人造成5秒晕眩', 't1', '泰拉之密', 12, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (404, 2, '110', '“碎片大厦的回忆”', NULL, '每次敌人进入保护目标点时，立刻对全场所有敌人造成5000点真实伤害', 't1', '泰拉之密', 16, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (405, 2, '111', '人事部铜印', NULL, '随机临时招募1名5星干员，且直接就是已进阶的状态', 't2', '泰拉之密', 8, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (406, 2, '112', '博士银印', NULL, '随机临时招募1名6星干员，且直接就是已进阶的状态', 't0', '泰拉之密', 16, NULL, NULL, NULL);
+INSERT INTO is_relic (id, theme_id, code, name, description, effect, rarity, relic_type, price, trade_price, tradeable, remark) VALUES (407, 2, '113', '彩虹翁', NULL, '每次敌人进入保护目标点时，使随机一名再部署中的单位当前再部署时间减为0', 't1', '泰拉之密', 12, NULL, NULL, NULL);
+ALTER TABLE is_relic AUTO_INCREMENT = 408;
 
 -- 通宝 40 枚 + 零件 20 件（共用 is_token）
 INSERT INTO is_token (id, theme_id, kind, category, name, rarity, description, effect) VALUES (1, 1, 'COIN', '花', '分久必合', 't0', '百氏兴乱，神明睥睨。英杰出世，炎祚久续。', '投出时，使战斗中最后部署的干员攻击力+50％，攻击速度+50，生命值+50％，初始技力+10');
@@ -778,7 +779,7 @@ INSERT INTO is_event_option (id, event_id, option_order, content, result_text) V
 无事发生
 获得2票券
 获得1票券，回复1目标生命值
-获得收藏品四时丹青亳
+获得收藏品四时丹青毫
 获得1件随机收藏品');
 INSERT INTO is_event_option (id, event_id, option_order, content, result_text) VALUES (97, 31, 2, '不信则无', '多一事不如少一事');
 INSERT INTO is_event (id, theme_id, name, event_type, description, floor_min, floor_max, repeatable) VALUES (32, 1, '生机', '传说', NULL, 0, 0, 0);
@@ -924,7 +925,7 @@ INSERT INTO is_event_option (id, event_id, option_order, content, result_text) V
 ALTER TABLE is_event AUTO_INCREMENT = 67;
 ALTER TABLE is_event_option AUTO_INCREMENT = 201;
 
--- 事件-藏品关联 78 条
+-- 事件-藏品关联 79 条
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (4, 195, 'DROP', '类刀兵字符');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (4, 196, 'DROP', '类刀兵字符');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (4, 197, 'DROP', '类刀兵字符');
@@ -973,7 +974,7 @@ INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUE
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (40, 379, 'DROP', '查看那张粗糙的涂鸦');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (40, 340, 'DROP', '查看那张粗糙的涂鸦');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (40, 373, 'DROP', '查看那张粗糙的涂鸦');
-INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (40, 398, 'DROP', '端详那册精致的图纸');
+INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (40, 399, 'DROP', '端详那册精致的图纸');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (43, 372, 'DROP', '紧紧拥抱愈创木');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (45, 336, 'DROP', '拿出诚意');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (45, 324, 'DROP', '拿出诚意');
@@ -992,17 +993,18 @@ INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUE
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (45, 340, 'DROP', '拿出诚意');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (45, 373, 'DROP', '拿出诚意');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (47, 378, 'DROP', '掏出笼控器控制猎狗');
-INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (50, 397, 'DROP', '小心地移除电极');
+INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (50, 398, 'DROP', '小心地移除电极');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (51, 343, 'DROP', '拽出衣服寻找可用物资');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (51, 341, 'DROP', '割下怪花');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (51, 342, 'DROP', '砍断藤蔓');
-INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (55, 392, 'DROP', '倾囊资助');
-INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (59, 389, 'DROP', '我受雇于梅兰德');
+INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (55, 393, 'DROP', '倾囊资助');
+INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (56, 383, 'DROP', '去看看小狗');
+INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (59, 390, 'DROP', '我受雇于梅兰德');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (62, 344, 'DROP', '帮助蛇');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (62, 345, 'DROP', '帮助鹰');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (64, 381, 'DROP', '加入队伍，接取悬赏');
 INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (65, 382, 'DROP', '进入神秘空间');
-INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (66, 396, 'DROP', '这个按钮是做什么用的？');
+INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUES (66, 397, 'DROP', '这个按钮是做什么用的？');
 
 /* 数据完整性提示：
  *   界园藏品源表没有「描述」列，全部为 NULL；
@@ -1010,11 +1012,6 @@ INSERT INTO event_relic (event_id, relic_id, acquire_type, condition_text) VALUE
  *   黑流藏品「藏品描述」整列为待补充，description 全部为 NULL。
  *   前端对 NULL 统一渲染为「待补充」。 */
 /* 未匹配到收藏品表的名称（请核对源表）：
- *   主题 2 / 事件「独活」：同行者
  */
 /* 获取渠道中跳过的节点/未识别渠道：
- *   失与得（节点）
- *   诡异行商（节点）
- *   诡意行商（节点）
- *   险路恶敌（节点）
  */

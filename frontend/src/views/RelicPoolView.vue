@@ -221,7 +221,8 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Search, Plus, Star, StarFilled } from '@element-plus/icons-vue'
 import { relicApi, themeApi } from '@/api'
@@ -237,6 +238,14 @@ const props = defineProps({
 })
 
 const userStore = useUserStore()
+const route = useRoute()
+
+function openFromQuery() {
+  const relicId = route.query.relicId
+  if (relicId) {
+    openDetail({ id: Number(relicId) })
+  }
+}
 
 const themes = ref([])
 const types = ref([])
@@ -283,7 +292,10 @@ onMounted(async () => {
   themes.value = themeRes.data
   types.value = typeRes.data
   await loadList()
+  openFromQuery()
 })
+
+watch(() => route.query.relicId, openFromQuery)
 
 async function loadList() {
   loading.value = true

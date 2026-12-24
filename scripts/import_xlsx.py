@@ -382,14 +382,15 @@ def resolve_mapping_sheet_links(events, relics):
     节点渠道不是事件表里的事件，跳过。
     """
     lookup = build_relic_lookup(relics)
-    event_by_key = {}
     event_by_name = {}
     for index, event in enumerate(events, start=1):
-        key = (event["theme_id"], event["event_type"], norm_relic_name(event["name"]))
-        event_by_key[key] = index
         event_by_name.setdefault((event["theme_id"], norm_relic_name(event["name"])), []).append(index)
 
-    rows = load_rows(FILE_BL, "事件_藏品表")
+    workbook = openpyxl.load_workbook(SRC_DIR / FILE_BL, data_only=True)
+    # 该 sheet 是可选的：用户可能尚未整理完而删除，删除时只依赖事件表的「获取藏品」列
+    if "事件_藏品表" not in workbook.sheetnames:
+        return [], set()
+    rows = list(workbook["事件_藏品表"].iter_rows(values_only=True))
     links = []
     seen = set()
     skipped = set()
