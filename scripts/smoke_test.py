@@ -5,13 +5,15 @@
     python scripts/smoke_test.py
 
 覆盖：公开查询与筛选 → 登录鉴权 → 401/403 边界 → 藏品修改申请与审核落库
-      → 版本快照 → 通宝修改申请 → 重复审核与乐观锁冲突。
+      → 版本快照 → 版本 diff 所需快照 → 管理员回滚 → 通宝修改申请
+      → 重复审核与乐观锁冲突。
 
 注意：脚本会真实修改一条藏品和一条通宝，跑完想恢复初始数据请重新执行
       db/real_data.sql。
 """
 
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -23,7 +25,8 @@ try:
 except Exception:
     pass
 
-BASE = "http://127.0.0.1:8080/api"
+# 默认连本地 8080；换端口调试时可用 WIKI_API_BASE 覆盖
+BASE = os.environ.get("WIKI_API_BASE", "http://127.0.0.1:8080/api")
 PASS, FAIL = [], []
 
 
@@ -252,6 +255,58 @@ def main():
     check("生成了版本快照", revisions["code"] == 200 and len(revisions["data"]) == 1,
           f'v{revisions["data"][0]["versionNo"]}' if revisions["data"] else "无")
 
+    second = call("POST", "/edit-requests", {
+        "targetType": "RELIC",
+        "targetId": relic_id,
+        "action": "UPDATE",
+        "after": {"effect": after["data"]["effect"] + "（冒烟测试第二版）"},
+        "reason": "冒烟测试：生成第二个历史版本"
+    }, token=user_token)
+    check("提交藏品第二版修改申请", second["code"] == 200, f'申请 id={second.get("data")}')
+
+    second_review = call("POST", f'/edit-requests/{second["data"]}/review',
+                         {"approved": True, "comment": "第二版通过"}, token=admin_token)
+    check("藏品第二版审核通过", second_review["code"] == 200, second_review["message"])
+
+    second_after = call("GET", f"/relics/{relic_id}", token=user_token)
+    check("第二版内容已落库", "（冒烟测试第二版）" in (second_after["data"]["effect"] or ""))
+
+    revisions = call("GET", f"/edit-requests/revisions?targetType=RELIC&targetId={relic_id}")
+    check("藏品生成了两个版本快照",
+          revisions["code"] == 200 and len(revisions["data"]) == 2
+          and [r["versionNo"] for r in revisions["data"]] == [2, 1])
+    check("历史版本回填操作人昵称",
+          all(r.get("operatorName") for r in revisions["data"]))
+    check("两份快照保留了不同的修改内容",
+          "冒烟测试第二版" in revisions["data"][0]["snapshotJson"]
+          and "冒烟测试第二版" not in revisions["data"][1]["snapshotJson"])
+
+    v1 = next((r for r in revisions["data"] if r["versionNo"] == 1), {"id": 0})
+    denied_rollback = call("POST", f'/edit-requests/revisions/{v1["id"]}/rollback', token=user_token)
+    check("普通用户回滚历史版本返回 403", denied_rollback["code"] == 403, denied_rollback["message"])
+
+    missing_rollback = call("POST", "/edit-requests/revisions/99999999/rollback", token=admin_token)
+    check("回滚不存在的版本返回 404", missing_rollback["code"] == 404, missing_rollback["message"])
+
+    rolled = call("POST", f'/edit-requests/revisions/{v1["id"]}/rollback', token=admin_token)
+    check("管理员回滚成功并追加新版本",
+          rolled["code"] == 200 and rolled["data"]["versionNo"] == 3,
+          f'生成 v{rolled["data"]["versionNo"]}' if rolled["code"] == 200 else rolled["message"])
+
+    rolled_after = call("GET", f"/relics/{relic_id}", token=user_token)
+    check("回滚恢复第一版内容",
+          "冒烟测试第二版" not in (rolled_after["data"]["effect"] or "")
+          and "（冒烟测试校准）" in (rolled_after["data"]["effect"] or ""))
+    check("回滚使实体版本号继续递增",
+          rolled_after["data"]["version"] == second_after["data"]["version"] + 1,
+          f'{second_after["data"]["version"]} -> {rolled_after["data"]["version"]}')
+
+    rolled_history = call("GET", f"/edit-requests/revisions?targetType=RELIC&targetId={relic_id}")
+    check("回滚后历史版本只增不减",
+          rolled_history["code"] == 200 and len(rolled_history["data"]) == 3
+          and [r["versionNo"] for r in rolled_history["data"]] == [3, 2, 1]
+          and "回滚至 v1" in (rolled_history["data"][0].get("changeSummary") or ""))
+
     again = call("POST", f"/edit-requests/{request_id}/review",
                  {"approved": True, "comment": "重复审核"}, token=admin_token)
     check("重复审核被拦截（409）", again["code"] == 409, again["message"])
@@ -346,6 +401,60 @@ def main():
     check("词条版本快照包含阶段效果",
           mod_revisions["code"] == 200 and len(mod_revisions["data"]) == 1
           and '"stages"' in mod_revisions["data"][0]["snapshotJson"])
+
+    mod_second_stages = [
+        {
+            "stageOrder": s["stageOrder"],
+            "stageName": s["stageName"],
+            "effect": ((s["effect"] or "") + "（第二版）") if i == 0 else s["effect"],
+        }
+        for i, s in enumerate(mod_after["data"]["stages"])
+    ]
+    mod_second = call("POST", "/edit-requests", {
+        "targetType": "MODIFIER",
+        "targetId": modifier_id,
+        "action": "UPDATE",
+        "after": {
+            "description": (mod_after["data"]["description"] or "") + "（第二版）",
+            "stages": mod_second_stages,
+        },
+        "reason": "冒烟测试：生成词条第二个历史版本"
+    }, token=user_token)
+    check("提交词条第二版修改申请", mod_second["code"] == 200, f'申请 id={mod_second.get("data")}')
+
+    mod_second_review = call("POST", f'/edit-requests/{mod_second["data"]}/review',
+                             {"approved": True, "comment": "词条第二版通过"}, token=admin_token)
+    check("词条第二版审核通过", mod_second_review["code"] == 200, mod_second_review["message"])
+
+    mod_second_after = call("GET", f"/modifiers/{modifier_id}")
+    check("词条第二版阶段已落库",
+          "（第二版）" in (mod_second_after["data"]["stages"][0]["effect"] or ""),
+          mod_second_after["data"]["stages"][0]["stageName"])
+
+    mod_second_revisions = call(
+        "GET", f"/edit-requests/revisions?targetType=MODIFIER&targetId={modifier_id}")
+    check("词条生成了两个历史版本",
+          mod_second_revisions["code"] == 200 and len(mod_second_revisions["data"]) == 2)
+
+    mod_v1 = next((r for r in mod_second_revisions["data"] if r["versionNo"] == 1), {"id": 0})
+    mod_rolled = call("POST", f'/edit-requests/revisions/{mod_v1["id"]}/rollback', token=admin_token)
+    check("管理员回滚词条成功",
+          mod_rolled["code"] == 200 and mod_rolled["data"]["versionNo"] == 3,
+          mod_rolled["message"])
+
+    mod_rolled_after = call("GET", f"/modifiers/{modifier_id}")
+    check("词条回滚恢复描述与阶段效果",
+          "（第二版）" not in (mod_rolled_after["data"]["description"] or "")
+          and "（第二版）" not in (mod_rolled_after["data"]["stages"][0]["effect"] or "")
+          and "（冒烟测试）" in (mod_rolled_after["data"]["stages"][0]["effect"] or "")
+          and len(mod_rolled_after["data"]["stages"]) == len(old_stages),
+          f'{len(mod_rolled_after["data"]["stages"])} 个阶段')
+
+    mod_rolled_revisions = call(
+        "GET", f"/edit-requests/revisions?targetType=MODIFIER&targetId={modifier_id}")
+    check("词条回滚后生成第三个版本",
+          mod_rolled_revisions["code"] == 200
+          and [r["versionNo"] for r in mod_rolled_revisions["data"]] == [3, 2, 1])
 
     print("\n== 7. 环境词条管理员 CRUD ==")
     created = call("POST", "/modifiers", {

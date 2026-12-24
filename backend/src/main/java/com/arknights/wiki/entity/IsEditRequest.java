@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
  *
  * <p>设计要点：</p>
  * <ol>
- *   <li><b>多态目标</b>：target_type + target_id 指向藏品或事件。因为目标跨两张表，
+ *   <li><b>多态目标</b>：target_type + target_id 指向藏品、事件、通宝/零件或环境词条。因为目标跨多张表，
  *       这里无法建真外键，改用 (target_type, target_id) 联合索引 + 应用层校验。</li>
  *   <li><b>快照式存储</b>：before_json / after_json 存整条记录的 JSON，
  *       前端可据此渲染红绿 diff，也比“字段名+旧值+新值”三张表省事得多。</li>
@@ -31,7 +31,7 @@ public class IsEditRequest {
     /** 提交人 */
     private Long userId;
 
-    /** RELIC / EVENT */
+    /** RELIC / EVENT / COIN / PART / MODIFIER */
     private String targetType;
 
     /** 目标记录 id；新增类申请为 null */

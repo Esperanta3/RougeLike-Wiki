@@ -87,14 +87,23 @@
         </div>
         <div v-else class="detail-text placeholder">暂无阶段效果</div>
 
-        <div style="margin-top: 24px; display: flex; gap: 10px">
+        <div style="margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap">
           <el-button v-if="userStore.isLogin" type="primary" plain @click="openRequest">
             提交修改申请
           </el-button>
           <el-button v-if="userStore.isAdmin" @click="openForm(detail)">编辑</el-button>
+          <el-button @click="historyVisible = true">历史版本</el-button>
         </div>
       </template>
     </el-drawer>
+
+    <VersionHistoryDrawer
+      v-model="historyVisible"
+      target-type="MODIFIER"
+      :target-id="detail?.id"
+      :target-name="detail?.name"
+      @rolled-back="reloadAfterRollback"
+    />
 
     <!-- 用户提交修改申请 -->
     <el-dialog v-model="requestVisible" :title="`提交修改申请 · ${detail?.name || ''}`" width="600px">
@@ -171,6 +180,7 @@ import { Search, Plus, Delete } from '@element-plus/icons-vue'
 import { editRequestApi, modifierApi, themeApi } from '@/api'
 import { useUserStore } from '@/stores/user'
 import { themeClassOf } from '@/utils/theme'
+import VersionHistoryDrawer from '@/components/VersionHistoryDrawer.vue'
 
 const props = defineProps({
   // UTOPIA / DYSTOPIA / SHISUI
@@ -211,6 +221,7 @@ const query = reactive({
 
 const detail = ref(null)
 const detailVisible = ref(false)
+const historyVisible = ref(false)
 
 const requestVisible = ref(false)
 const requestForm = reactive({ description: '', stages: [], reason: '' })
@@ -270,6 +281,13 @@ async function openDetail(item) {
   const { data } = await modifierApi.detail(item.id)
   detail.value = data
   detailVisible.value = true
+}
+
+async function reloadAfterRollback() {
+  if (!detail.value?.id) {
+    return
+  }
+  await Promise.all([loadList(), openDetail({ id: detail.value.id })])
 }
 
 function defaultStages() {

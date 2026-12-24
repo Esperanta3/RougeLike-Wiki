@@ -100,12 +100,21 @@
         <div v-if="detail.effect" class="detail-text">{{ detail.effect }}</div>
         <div v-else class="detail-text placeholder">待补充</div>
 
-        <div style="margin-top: 24px; display: flex; gap: 10px">
+        <div style="margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap">
           <el-button v-if="userStore.isLogin" type="primary" plain @click="openRequest">提交修改申请</el-button>
           <el-button v-if="userStore.isAdmin" @click="openForm(detail)">编辑</el-button>
+          <el-button @click="historyVisible = true">历史版本</el-button>
         </div>
       </template>
     </el-drawer>
+
+    <VersionHistoryDrawer
+      v-model="historyVisible"
+      :target-type="props.kind"
+      :target-id="detail?.id"
+      :target-name="detail?.name"
+      @rolled-back="reloadAfterRollback"
+    />
 
     <!-- 用户提交修改申请 -->
     <el-dialog v-model="requestVisible" :title="`提交修改申请 · ${detail?.name || ''}`" width="520px">
@@ -176,6 +185,7 @@ import { Search, Plus } from '@element-plus/icons-vue'
 import { editRequestApi, themeApi, tokenApi } from '@/api'
 import { useUserStore } from '@/stores/user'
 import { themeClassOf } from '@/utils/theme'
+import VersionHistoryDrawer from '@/components/VersionHistoryDrawer.vue'
 
 const props = defineProps({
   kind: { type: String, required: true },
@@ -213,6 +223,7 @@ const query = reactive({
 
 const detail = ref(null)
 const detailVisible = ref(false)
+const historyVisible = ref(false)
 
 const requestVisible = ref(false)
 const requestForm = reactive({ description: '', effect: '', reason: '' })
@@ -282,6 +293,13 @@ async function openDetail(item) {
   const { data } = await tokenApi.detail(item.id)
   detail.value = data
   detailVisible.value = true
+}
+
+async function reloadAfterRollback() {
+  if (!detail.value?.id) {
+    return
+  }
+  await Promise.all([loadList(), openDetail({ id: detail.value.id })])
 }
 
 function openRequest() {

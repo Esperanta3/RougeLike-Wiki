@@ -6,6 +6,7 @@ import com.arknights.wiki.common.WikiDict;
 import com.arknights.wiki.dto.EditRequestSubmit;
 import com.arknights.wiki.dto.EditRequestVO;
 import com.arknights.wiki.dto.ReviewRequest;
+import com.arknights.wiki.dto.RevisionVO;
 import com.arknights.wiki.entity.IsToken;
 import com.arknights.wiki.entity.IsEditRequest;
 import com.arknights.wiki.entity.IsEvent;
@@ -200,11 +201,48 @@ public class EditRequestService {
     /**
      * 某个目标的历史版本（按版本号倒序）。
      */
-    public List<IsRevision> revisions(String targetType, Long targetId) {
-        return revisionMapper.selectList(Wrappers.<IsRevision>lambdaQuery()
+    public List<RevisionVO> revisions(String targetType, Long targetId) {
+        List<IsRevision> revisions = revisionMapper.selectList(Wrappers.<IsRevision>lambdaQuery()
                 .eq(IsRevision::getTargetType, targetType)
                 .eq(IsRevision::getTargetId, targetId)
                 .orderByDesc(IsRevision::getVersionNo));
+        return toRevisionVOs(revisions);
+    }
+
+    /**
+     * 管理员回滚到指定历史版本。
+     *
+     * <p>回滚不是“删除后面的版本”，而是把旧快照重新写回主表，并追加一个新版本。
+     * 这样版本链只增不减，回滚本身也会留痕，误回滚后还能再次回滚到回滚前的版本。</p>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public RevisionVO rollback(Long revisionId) {
+        IsRevision revision = revisionMapper.selectById(revisionId);
+        if (revision == null) {
+            throw BizException.notFound("历史版本不存在");
+        }
+        String targetType = revision.getTargetType();
+        Long targetId = revision.getTargetId();
+        if (!TARGET_TYPES.contains(targetType)) {
+            throw new BizException("不支持的修改目标类型: " + targetType);
+        }
+        Long operatorId = UserContext.require().getId();
+
+        if (WikiDict.TARGET_RELIC.equals(targetType)) {
+            rollbackRelic(targetId, revision.getSnapshotJson(), operatorId);
+        } else if (isTokenType(targetType)) {
+            rollbackToken(targetId, revision.getSnapshotJson(), operatorId);
+        } else if (isModifierType(targetType)) {
+            rollbackModifier(targetId, revision.getSnapshotJson(), operatorId);
+        } else {
+            rollbackEvent(targetId, revision.getSnapshotJson(), operatorId);
+        }
+
+        IsRevision created = appendRevision(targetType, targetId,
+                snapshotOfCurrent(targetType, targetId),
+                "回滚至 v" + revision.getVersionNo(),
+                null, operatorId);
+        return toRevisionVOs(List.of(created)).get(0);
     }
 
     // ------------------------------------------------------------------
@@ -428,35 +466,174 @@ public class EditRequestService {
         if (targetId == null) {
             return;
         }
+        String snapshot;
+        if (WikiDict.ACTION_DELETE.equals(request.getAction())) {
+            snapshot = request.getBeforeJson();
+        } else {
+            snapshot = snapshotOfCurrent(targetType, targetId);
+        }
+        appendRevision(targetType, targetId, snapshot,
+                "审核通过：" + actionName(request.getAction()) + "（申请 #" + request.getId() + "）",
+                request.getId(), request.getUserId());
+    }
+
+    /**
+     * 把一条版本快照追加到历史链，版本号由该目标已有最大版本 +1 得到。
+     */
+    private IsRevision appendRevision(String targetType, Long targetId, String snapshot,
+                                      String summary, Long editRequestId, Long operatorId) {
         IsRevision last = revisionMapper.selectOne(Wrappers.<IsRevision>lambdaQuery()
                 .eq(IsRevision::getTargetType, targetType)
                 .eq(IsRevision::getTargetId, targetId)
                 .orderByDesc(IsRevision::getVersionNo)
                 .last("LIMIT 1"));
         int nextVersion = last == null ? 1 : last.getVersionNo() + 1;
-
-        String snapshot;
-        if (WikiDict.ACTION_DELETE.equals(request.getAction())) {
-            snapshot = request.getBeforeJson();
-        } else if (WikiDict.TARGET_RELIC.equals(targetType)) {
-            snapshot = writeJson(relicMapper.selectById(targetId));
-        } else if (isTokenType(targetType)) {
-            snapshot = writeJson(tokenMapper.selectById(targetId));
-        } else if (isModifierType(targetType)) {
-            snapshot = writeJson(loadModifierWithStages(targetId));
-        } else {
-            snapshot = writeJson(eventMapper.selectById(targetId));
-        }
-
         IsRevision revision = new IsRevision();
         revision.setTargetType(targetType);
         revision.setTargetId(targetId);
         revision.setVersionNo(nextVersion);
         revision.setSnapshotJson(snapshot);
-        revision.setChangeSummary(request.getAction() + " via request #" + request.getId());
-        revision.setEditRequestId(request.getId());
-        revision.setOperatorId(request.getUserId());
+        revision.setChangeSummary(summary);
+        revision.setEditRequestId(editRequestId);
+        revision.setOperatorId(operatorId);
         revisionMapper.insert(revision);
+        return revision;
+    }
+
+    /**
+     * 读取目标当前的完整快照，供审核通过后留档或回滚后追加新版本使用。
+     */
+    private String snapshotOfCurrent(String targetType, Long targetId) {
+        if (WikiDict.TARGET_RELIC.equals(targetType)) {
+            return writeJson(relicMapper.selectById(targetId));
+        }
+        if (isTokenType(targetType)) {
+            return writeJson(tokenMapper.selectById(targetId));
+        }
+        if (isModifierType(targetType)) {
+            return writeJson(loadModifierWithStages(targetId));
+        }
+        return writeJson(eventMapper.selectById(targetId));
+    }
+
+    /**
+     * 回滚藏品：只恢复业务字段，id / createBy / createTime 保持不变。
+     *
+     * <p>这里必须用 UpdateWrapper 的 set 显式写入 null，不能直接 updateById：
+     * MyBatis-Plus 默认忽略 null 字段，而历史快照中某个描述为空时，
+     * 回滚恰恰需要把当前已有的文字清空。</p>
+     */
+    private void rollbackRelic(Long targetId, String snapshotJson, Long operatorId) {
+        IsRelic current = relicMapper.selectById(targetId);
+        if (current == null) {
+            throw BizException.notFound("藏品已被删除，无法回滚");
+        }
+        IsRelic snapshot = readJson(snapshotJson, IsRelic.class);
+        int rows = relicMapper.update(null, Wrappers.<IsRelic>lambdaUpdate()
+                .eq(IsRelic::getId, targetId)
+                .eq(IsRelic::getVersion, current.getVersion())
+                .set(IsRelic::getThemeId, snapshot.getThemeId())
+                .set(IsRelic::getCode, snapshot.getCode())
+                .set(IsRelic::getName, snapshot.getName())
+                .set(IsRelic::getDescription, snapshot.getDescription())
+                .set(IsRelic::getEffect, snapshot.getEffect())
+                .set(IsRelic::getRarity, snapshot.getRarity())
+                .set(IsRelic::getRelicType, snapshot.getRelicType())
+                .set(IsRelic::getPrice, snapshot.getPrice())
+                .set(IsRelic::getTradePrice, snapshot.getTradePrice())
+                .set(IsRelic::getTradeable, snapshot.getTradeable())
+                .set(IsRelic::getRemark, snapshot.getRemark())
+                .set(IsRelic::getSource, snapshot.getSource())
+                .set(IsRelic::getIconUrl, snapshot.getIconUrl())
+                .set(IsRelic::getStatus, snapshot.getStatus())
+                .set(IsRelic::getVersion, current.getVersion() + 1)
+                .set(IsRelic::getUpdateBy, operatorId)
+                .set(IsRelic::getUpdateTime, LocalDateTime.now()));
+        if (rows == 0) {
+            throw BizException.conflict("藏品已被他人修改，请刷新后重试回滚");
+        }
+    }
+
+    private void rollbackEvent(Long targetId, String snapshotJson, Long operatorId) {
+        IsEvent current = eventMapper.selectById(targetId);
+        if (current == null) {
+            throw BizException.notFound("事件已被删除，无法回滚");
+        }
+        IsEvent snapshot = readJson(snapshotJson, IsEvent.class);
+        int rows = eventMapper.update(null, Wrappers.<IsEvent>lambdaUpdate()
+                .eq(IsEvent::getId, targetId)
+                .eq(IsEvent::getVersion, current.getVersion())
+                .set(IsEvent::getThemeId, snapshot.getThemeId())
+                .set(IsEvent::getName, snapshot.getName())
+                .set(IsEvent::getEventType, snapshot.getEventType())
+                .set(IsEvent::getDescription, snapshot.getDescription())
+                .set(IsEvent::getFloorMin, snapshot.getFloorMin())
+                .set(IsEvent::getFloorMax, snapshot.getFloorMax())
+                .set(IsEvent::getRepeatable, snapshot.getRepeatable())
+                .set(IsEvent::getImageUrl, snapshot.getImageUrl())
+                .set(IsEvent::getStatus, snapshot.getStatus())
+                .set(IsEvent::getVersion, current.getVersion() + 1)
+                .set(IsEvent::getUpdateBy, operatorId)
+                .set(IsEvent::getUpdateTime, LocalDateTime.now()));
+        if (rows == 0) {
+            throw BizException.conflict("事件已被他人修改，请刷新后重试回滚");
+        }
+    }
+
+    private void rollbackToken(Long targetId, String snapshotJson, Long operatorId) {
+        IsToken current = tokenMapper.selectById(targetId);
+        if (current == null) {
+            throw BizException.notFound("该条目已被删除，无法回滚");
+        }
+        IsToken snapshot = readJson(snapshotJson, IsToken.class);
+        int rows = tokenMapper.update(null, Wrappers.<IsToken>lambdaUpdate()
+                .eq(IsToken::getId, targetId)
+                .eq(IsToken::getVersion, current.getVersion())
+                .set(IsToken::getThemeId, snapshot.getThemeId())
+                .set(IsToken::getKind, snapshot.getKind())
+                .set(IsToken::getCategory, snapshot.getCategory())
+                .set(IsToken::getName, snapshot.getName())
+                .set(IsToken::getRarity, snapshot.getRarity())
+                .set(IsToken::getDescription, snapshot.getDescription())
+                .set(IsToken::getEffect, snapshot.getEffect())
+                .set(IsToken::getStatus, snapshot.getStatus())
+                .set(IsToken::getVersion, current.getVersion() + 1)
+                .set(IsToken::getUpdateBy, operatorId)
+                .set(IsToken::getUpdateTime, LocalDateTime.now()));
+        if (rows == 0) {
+            throw BizException.conflict("该条目已被他人修改，请刷新后重试回滚");
+        }
+    }
+
+    private void rollbackModifier(Long targetId, String snapshotJson, Long operatorId) {
+        IsModifier current = modifierMapper.selectById(targetId);
+        if (current == null) {
+            throw BizException.notFound("词条已被删除，无法回滚");
+        }
+        IsModifier snapshot = readJson(snapshotJson, IsModifier.class);
+        int rows = modifierMapper.update(null, Wrappers.<IsModifier>lambdaUpdate()
+                .eq(IsModifier::getId, targetId)
+                .eq(IsModifier::getVersion, current.getVersion())
+                .set(IsModifier::getThemeId, snapshot.getThemeId())
+                .set(IsModifier::getKind, snapshot.getKind())
+                .set(IsModifier::getName, snapshot.getName())
+                .set(IsModifier::getDescription, snapshot.getDescription())
+                .set(IsModifier::getStatus, snapshot.getStatus())
+                .set(IsModifier::getVersion, current.getVersion() + 1)
+                .set(IsModifier::getUpdateBy, operatorId)
+                .set(IsModifier::getUpdateTime, LocalDateTime.now()));
+        if (rows == 0) {
+            throw BizException.conflict("词条已被他人修改，请刷新后重试回滚");
+        }
+        replaceModifierStages(targetId, snapshot.getStages());
+    }
+
+    private String actionName(String action) {
+        return switch (action) {
+            case WikiDict.ACTION_CREATE -> "新增";
+            case WikiDict.ACTION_DELETE -> "删除";
+            default -> "修改";
+        };
     }
 
     /**
@@ -532,6 +709,38 @@ public class EditRequestService {
         });
     }
 
+    /**
+     * 版本实体转展示对象：补上操作人昵称，快照 JSON 本身不拆解。
+     */
+    private List<RevisionVO> toRevisionVOs(List<IsRevision> revisions) {
+        if (revisions.isEmpty()) {
+            return List.of();
+        }
+        Set<Long> operatorIds = revisions.stream()
+                .map(IsRevision::getOperatorId)
+                .filter(id -> id != null)
+                .collect(Collectors.toSet());
+        Map<Long, String> names = operatorIds.isEmpty()
+                ? Map.of()
+                : userMapper.selectByIds(operatorIds).stream()
+                        .collect(Collectors.toMap(SysUser::getId,
+                                u -> StringUtils.hasText(u.getNickname()) ? u.getNickname() : u.getUsername()));
+        return revisions.stream().map(revision -> {
+            RevisionVO vo = new RevisionVO();
+            vo.setId(revision.getId());
+            vo.setTargetType(revision.getTargetType());
+            vo.setTargetId(revision.getTargetId());
+            vo.setVersionNo(revision.getVersionNo());
+            vo.setSnapshotJson(revision.getSnapshotJson());
+            vo.setChangeSummary(revision.getChangeSummary());
+            vo.setEditRequestId(revision.getEditRequestId());
+            vo.setOperatorId(revision.getOperatorId());
+            vo.setOperatorName(names.get(revision.getOperatorId()));
+            vo.setCreateTime(revision.getCreateTime());
+            return vo;
+        }).toList();
+    }
+
     private <T> T merge(T current, Map<String, Object> patch, Class<T> type) {
         Map<String, Object> base = objectMapper.convertValue(current, new TypeReference<Map<String, Object>>() {
         });
@@ -580,4 +789,3 @@ public class EditRequestService {
         return result;
     }
 }
-

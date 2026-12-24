@@ -20,10 +20,11 @@
       </el-form-item>
       <el-form-item v-if="targetType === 'EVENT'" label="层数">
         <div style="display: flex; gap: 8px; align-items: center">
-          <el-input-number v-model="form.floorMin" :min="1" :max="12" controls-position="right" />
+          <el-input-number v-model="form.floorMin" :min="0" :max="12" controls-position="right" />
           <span>至</span>
-          <el-input-number v-model="form.floorMax" :min="1" :max="12" controls-position="right" />
+          <el-input-number v-model="form.floorMax" :min="0" :max="12" controls-position="right" />
         </div>
+        <div class="floor-hint">「岁兽残识」等特殊事件填写 0 至 0</div>
       </el-form-item>
       <el-form-item label="修改理由">
         <el-input
@@ -75,8 +76,8 @@ watch(
     form.name = props.target.name || ''
     form.description = props.target.description || ''
     form.effect = props.target.effect || ''
-    form.floorMin = props.target.floorMin || 1
-    form.floorMax = props.target.floorMax || 1
+    form.floorMin = props.target.floorMin ?? 1
+    form.floorMax = props.target.floorMax ?? 1
     form.reason = ''
   },
   { immediate: true }
@@ -115,3 +116,12 @@ async function submit() {
   }
 }
 </script>
+
+<style scoped>
+.floor-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--wiki-text-muted);
+}
+</style>

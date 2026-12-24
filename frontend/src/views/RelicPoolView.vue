@@ -140,7 +140,7 @@
           <div v-for="event in detail.relatedEvents" :key="event.eventId" class="option-item">
             <div class="option-content">{{ event.eventName }}</div>
             <div class="option-result">
-              {{ event.eventType }} · 第 {{ event.floorMin }}-{{ event.floorMax }} 层 · {{ event.acquireType }}
+              {{ event.eventType }} · {{ floorLabel(event.floorMin, event.floorMax) }} · {{ event.acquireType }}
             </div>
           </div>
         </template>
@@ -153,6 +153,7 @@
             提交修改申请
           </el-button>
           <el-button v-if="userStore.isAdmin" @click="openAdminForm(detail)">编辑</el-button>
+          <el-button @click="historyVisible = true">历史版本</el-button>
         </div>
       </template>
     </el-drawer>
@@ -163,6 +164,13 @@
       target-type="RELIC"
       :target="detail"
       @submitted="detailVisible = false"
+    />
+    <VersionHistoryDrawer
+      v-model="historyVisible"
+      target-type="RELIC"
+      :target-id="detail?.id"
+      :target-name="detail?.name"
+      @rolled-back="reloadAfterRollback"
     />
 
     <!-- 管理员直接录入 / 编辑 -->
@@ -228,7 +236,9 @@ import { Search, Plus, Star, StarFilled } from '@element-plus/icons-vue'
 import { relicApi, themeApi } from '@/api'
 import { useUserStore } from '@/stores/user'
 import { themeClassOf } from '@/utils/theme'
+import { floorLabel } from '@/utils/display'
 import EditRequestDialog from '@/components/EditRequestDialog.vue'
+import VersionHistoryDrawer from '@/components/VersionHistoryDrawer.vue'
 
 const props = defineProps({
   // 传入主题 id 时只看该主题（主题页内嵌使用）
@@ -266,6 +276,7 @@ const query = reactive({
 const detail = ref(null)
 const detailVisible = ref(false)
 const editRequestVisible = ref(false)
+const historyVisible = ref(false)
 
 const adminFormVisible = ref(false)
 const saving = ref(false)
@@ -322,6 +333,13 @@ async function openDetail(relic) {
   const { data } = await relicApi.detail(relic.id)
   detail.value = data
   detailVisible.value = true
+}
+
+async function reloadAfterRollback() {
+  if (!detail.value?.id) {
+    return
+  }
+  await Promise.all([loadList(), openDetail({ id: detail.value.id })])
 }
 
 async function toggleFavorite(relic) {

@@ -127,11 +127,12 @@
         </div>
         <div v-else class="detail-text muted-text">该事件暂无关联藏品</div>
 
-        <div style="margin-top: 24px; display: flex; gap: 10px">
+        <div style="margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap">
           <el-button v-if="userStore.isLogin" type="primary" plain @click="editRequestVisible = true">
             提交修改申请
           </el-button>
           <el-button v-if="userStore.isAdmin" @click="openAdminForm(detail)">编辑</el-button>
+          <el-button @click="historyVisible = true">历史版本</el-button>
         </div>
       </template>
     </el-drawer>
@@ -141,6 +142,13 @@
       target-type="EVENT"
       :target="detail"
       @submitted="detailVisible = false"
+    />
+    <VersionHistoryDrawer
+      v-model="historyVisible"
+      target-type="EVENT"
+      :target-id="detail?.id"
+      :target-name="detail?.name"
+      @rolled-back="reloadAfterRollback"
     />
 
     <!-- 管理员录入 -->
@@ -186,7 +194,9 @@ import { Search, Plus, ArrowRight } from '@element-plus/icons-vue'
 import { eventApi, themeApi } from '@/api'
 import { useUserStore } from '@/stores/user'
 import { themeClassOf } from '@/utils/theme'
+import { floorLabel } from '@/utils/display'
 import EditRequestDialog from '@/components/EditRequestDialog.vue'
+import VersionHistoryDrawer from '@/components/VersionHistoryDrawer.vue'
 
 const props = defineProps({
   // 传入主题 id 时只看该主题（主题页内嵌使用）
@@ -207,18 +217,6 @@ function goToRelic(relicId) {
     params: { id: detail.value.themeId },
     query: { module: 'RELIC', relicId }
   })
-}
-
-// 数据源里的「出现层数」写作「区域III至区域V」，这里换算成罗马数字展示
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
-
-function floorLabel(min, max) {
-  if (min === 0 && max === 0) {
-    return '岁兽残识'
-  }
-  const start = ROMAN[min] || min
-  const end = ROMAN[max] || max
-  return start === end ? `区域 ${start}` : `区域 ${start}–${end}`
 }
 
 function repeatLabel(value) {
@@ -249,6 +247,7 @@ const query = reactive({
 const detail = ref(null)
 const detailVisible = ref(false)
 const editRequestVisible = ref(false)
+const historyVisible = ref(false)
 
 const adminFormVisible = ref(false)
 const saving = ref(false)
@@ -295,6 +294,13 @@ async function openDetail(event) {
   const { data } = await eventApi.detail(event.id)
   detail.value = data
   detailVisible.value = true
+}
+
+async function reloadAfterRollback() {
+  if (!detail.value?.id) {
+    return
+  }
+  await Promise.all([loadList(), openDetail({ id: detail.value.id })])
 }
 
 function openAdminForm(event) {

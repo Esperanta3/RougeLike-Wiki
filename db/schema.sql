@@ -1,7 +1,7 @@
 /* =============================================================================
  *  明日方舟 · 集成战略 Wiki —— 数据库结构脚本 v1.0
  *  DBMS : MySQL 8.0+    字符集 : utf8mb4 / utf8mb4_0900_ai_ci
- *  说明 : 10 张核心业务表 + 2 张辅助表
+ *  说明 : 16 张表（业务/用户相关 14 张 + 操作日志、数据字典 2 张辅助表）
  *         关系覆盖 1:1(user_profile)、1:N(theme→relic/event, event→option,
  *         user→edit_request→revision)、M:N(event↔relic, user↔relic)
  *
@@ -72,7 +72,7 @@ CREATE TABLE is_theme (
 /* -----------------------------------------------------------------------------
  * 3.1 is_theme_module  主题模块表（is_theme 1:N）
  *
- * 每个主题拥有的模块不同：界园是「收藏品 / 通宝 / 岁时」，
+ * 每个主题拥有的模块不同：界园是「收藏品 / 事件 / 通宝 / 岁时」，
  * 黑流树海是「收藏品 / 事件 / 零件 / 乌托邦 / 实托邦」。
  * 把模块做成数据而不是写死在代码里，以后加主题只加几行 INSERT。
  *
@@ -271,7 +271,7 @@ CREATE TABLE event_relic (
 CREATE TABLE is_edit_request (
   id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id      BIGINT UNSIGNED NOT NULL               COMMENT '提交人 sys_user.id',
-  target_type  VARCHAR(16)     NOT NULL               COMMENT '修改目标类型 RELIC / EVENT',
+  target_type  VARCHAR(16)     NOT NULL               COMMENT '修改目标类型 RELIC / EVENT / COIN / PART / MODIFIER',
   target_id    BIGINT UNSIGNED DEFAULT NULL           COMMENT '目标记录 id（新增申请时为空）',
   target_name  VARCHAR(64)     NOT NULL               COMMENT '冗余目标名称，便于列表展示',
   action       VARCHAR(16)     NOT NULL DEFAULT 'UPDATE' COMMENT 'CREATE / UPDATE / DELETE',
@@ -297,7 +297,7 @@ CREATE TABLE is_edit_request (
  * -------------------------------------------------------------------------- */
 CREATE TABLE is_revision (
   id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  target_type     VARCHAR(16)     NOT NULL            COMMENT 'RELIC / EVENT',
+  target_type     VARCHAR(16)     NOT NULL            COMMENT 'RELIC / EVENT / COIN / PART / MODIFIER',
   target_id       BIGINT UNSIGNED NOT NULL            COMMENT '目标记录 id',
   version_no      INT             NOT NULL            COMMENT '版本号，从 1 递增',
   snapshot_json   JSON            NOT NULL            COMMENT '该版本的完整数据快照',

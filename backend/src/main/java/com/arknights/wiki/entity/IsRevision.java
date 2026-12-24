@@ -22,7 +22,7 @@ public class IsRevision {
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /** RELIC / EVENT */
+    /** RELIC / EVENT / COIN / PART / MODIFIER */
     private String targetType;
 
     private Long targetId;

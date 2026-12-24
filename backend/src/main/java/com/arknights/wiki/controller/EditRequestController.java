@@ -6,7 +6,7 @@ import com.arknights.wiki.common.Result;
 import com.arknights.wiki.dto.EditRequestSubmit;
 import com.arknights.wiki.dto.EditRequestVO;
 import com.arknights.wiki.dto.ReviewRequest;
-import com.arknights.wiki.entity.IsRevision;
+import com.arknights.wiki.dto.RevisionVO;
 import com.arknights.wiki.security.AdminOnly;
 import com.arknights.wiki.security.PublicApi;
 import com.arknights.wiki.service.EditRequestService;
@@ -86,8 +86,18 @@ public class EditRequestController {
      */
     @PublicApi
     @GetMapping("/revisions")
-    public Result<List<IsRevision>> revisions(@RequestParam String targetType,
+    public Result<List<RevisionVO>> revisions(@RequestParam String targetType,
                                               @RequestParam Long targetId) {
         return Result.ok(editRequestService.revisions(targetType, targetId));
+    }
+
+    /**
+     * 管理员把某条数据回滚到历史版本：旧版本的快照写回主表，同时追加一个新版本。
+     */
+    @AdminOnly
+    @LogOperation("回滚历史版本")
+    @PostMapping("/revisions/{revisionId}/rollback")
+    public Result<RevisionVO> rollback(@PathVariable Long revisionId) {
+        return Result.ok("已回滚，并生成新的版本快照", editRequestService.rollback(revisionId));
     }
 }

@@ -55,8 +55,9 @@
     "id": 1, "code": "IS6", "name": "岁的界园志异",
     "modules": [
       { "code": "RELIC", "name": "收藏品", "enabled": true,  "count": 294 },
+      { "code": "EVENT", "name": "事件",   "enabled": true,  "count": 39 },
       { "code": "COIN",  "name": "通宝",   "enabled": true,  "count": 40 },
-      { "code": "SHISUI","name": "岁时",   "enabled": false, "count": null }
+      { "code": "SHISUI","name": "岁时",   "enabled": true,  "count": 12 }
     ]
   }
 ]
@@ -202,12 +203,13 @@
 | GET | `/edit-requests/pending` | 待审核列表 | 🛡 ADMIN |
 | POST | `/edit-requests/{id}/review` | 审核 | 🛡 ADMIN |
 | GET | `/edit-requests/revisions` | 某目标的历史版本 | 公开 |
+| POST | `/edit-requests/revisions/{revisionId}/rollback` | 回滚到指定历史版本 | 🛡 ADMIN |
 
 **POST /edit-requests**
 
 ```json
 {
-  "targetType": "RELIC",       // RELIC / EVENT
+  "targetType": "RELIC",       // RELIC / EVENT / COIN / PART / MODIFIER
   "targetId": 7,               // CREATE 时省略
   "action": "UPDATE",          // CREATE / UPDATE / DELETE
   "after": { "name": "...", "description": "...", "effect": "..." },
@@ -231,6 +233,18 @@
 4. 申请人贡献分 +10，头衔按分数重算。
 
 驳回则只改状态、记录审核意见，贡献分 -2（不低于 0）。
+
+**GET /edit-requests/revisions**
+
+返回某个目标的历史版本，按 `versionNo` 倒序。每条记录包含 `snapshotJson`（完整数据快照）、
+`changeSummary`、`operatorId`、`operatorName`，前端据此渲染版本列表与版本间 diff。
+历史版本只会在审核通过（或管理员回滚）后追加，不会修改或删除旧快照。
+
+**POST /edit-requests/revisions/{revisionId}/rollback**
+
+管理员把指定版本的内容写回主表。回滚不会删除后续版本，而是额外追加一个更大的版本号，
+因此回滚本身也会留痕，误回滚后还可以再次回滚到回滚前的版本。回滚失败时按业务原因返回
+`404`（版本或目标已不存在）或 `409`（并发修改冲突）。
 
 ---
 

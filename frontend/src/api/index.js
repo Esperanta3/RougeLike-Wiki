@@ -64,7 +64,8 @@ export const editRequestApi = {
   mineStat: () => request.get('/edit-requests/mine/stat'),
   pending: (params) => request.get('/edit-requests/pending', { params }),
   review: (id, data) => request.post(`/edit-requests/${id}/review`, data),
-  revisions: (params) => request.get('/edit-requests/revisions', { params })
+  revisions: (params) => request.get('/edit-requests/revisions', { params }),
+  rollback: (revisionId) => request.post(`/edit-requests/revisions/${revisionId}/rollback`)
 }
 
 /** 个人中心 */

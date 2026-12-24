@@ -42,6 +42,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { diffSnapshots } from '@/utils/diff'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -53,26 +54,6 @@ const visible = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value)
 })
-
-const FIELD_LABELS = {
-  name: '名称',
-  description: '描述',
-  effect: '效果',
-  rarity: '稀有度',
-  relicType: '类型',
-  code: '编号',
-  price: '行商价格',
-  tradePrice: '易与价格',
-  tradeable: '可否交换',
-  remark: '备注',
-  source: '出处',
-  eventType: '事件类型',
-  floorMin: '层数下限',
-  floorMax: '层数上限',
-  repeatable: '能否重复',
-  coinType: '通宝类别',
-  stages: '阶段效果'
-}
 
 const TARGET_LABELS = { RELIC: '藏品', EVENT: '事件', COIN: '通宝', PART: '零件', MODIFIER: '词条' }
 
@@ -90,53 +71,10 @@ const statusType = computed(
   () => ({ PENDING: 'warning', APPROVED: 'success', REJECTED: 'danger' })[props.request?.status] || 'info'
 )
 
-function parse(json) {
-  if (!json) {
-    return {}
-  }
-  try {
-    return JSON.parse(json)
-  } catch {
-    return {}
-  }
-}
-
 // 逐字段对比 before / after，只展示真正变化的部分
-const diffs = computed(() => {
-  if (!props.request) {
-    return []
-  }
-  const before = parse(props.request.beforeJson)
-  const after = parse(props.request.afterJson)
-  const keys = new Set([...Object.keys(before), ...Object.keys(after)])
-  const result = []
-  for (const key of keys) {
-    if (!FIELD_LABELS[key]) {
-      continue
-    }
-    const beforeText = formatValue(key, before[key])
-    const afterText = formatValue(key, after[key])
-    if (JSON.stringify(beforeText) === JSON.stringify(afterText)) {
-      continue
-    }
-    result.push({
-      field: FIELD_LABELS[key],
-      before: beforeText ?? '（空）',
-      after: afterText ?? '（空）'
-    })
-  }
-  return result
-})
-
-// 阶段效果是一个数组，直接 String() 会变成 [object Object]，这里转成逐行文本
-function formatValue(field, value) {
-  if (field === 'stages' && Array.isArray(value)) {
-    return value
-      .map((stage, index) => `${stage.stageOrder ?? index + 1}. ${stage.stageName || ''}：${stage.effect || ''}`)
-      .join('\n')
-  }
-  return value
-}
+const diffs = computed(() =>
+  props.request ? diffSnapshots(props.request.beforeJson, props.request.afterJson) : []
+)
 </script>
 
 <style scoped>

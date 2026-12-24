@@ -19,7 +19,6 @@
 | 数据库 | MySQL 8.0（utf8mb4） |
 | 鉴权 | JWT（无状态，见 `docs/auth-design.md` 中的取舍说明） |
 | 前端 | Vue 3 + Vite + Element Plus + Axios + Pinia |
-| AI | Spring AI：基于藏品/事件数据的智能问答 |
 
 ## 3. 目录结构
 
@@ -32,7 +31,7 @@ Rougelike_wiki/
 │   └── source/             # 两份原始数据表（xlsx）
 ├── scripts/
 │   ├── import_xlsx.py      # xlsx → real_data.sql
-│   └── smoke_test.py       # 30 项接口冒烟测试
+│   └── smoke_test.py       # 87 项接口冒烟测试
 ├── backend/                # Spring Boot 后端
 │   └── src/main/java/com/arknights/wiki/
 │       ├── common/         # 统一返回、异常、分页
@@ -67,7 +66,7 @@ python scripts/import_xlsx.py        # 读取 db/source/*.xlsx，重新生成 re
 > 转换规则：源表里的「待补充」「null」「-」一律转成 `NULL`，不写入数据库；
 > 界面统一渲染成灰色的「待补充」。事件表的合并单元格会向下填充，
 > 「区域III至区域V」会解析成 floor_min / floor_max，「岁兽残识」记为 0/0。
-> 事件表的「获取藏品」列与黑流的《事件_藏品表》会生成 `event_relic` 多对多关联；
+> 事件表的「获取藏品」列会生成 `event_relic` 多对多关联；
 > 黑流标注为粉红的新藏品也会一并导入。
 
 首次运行前请先创建业务账号（避免应用直接用 root），把 `<你的密码>` 换成自己的：
@@ -128,8 +127,9 @@ npm run dev
 python scripts/smoke_test.py
 ```
 
-覆盖 68 项断言：主题模块与条目数、环境词条阶段效果、事件-藏品关联（含反查）、通宝/零件类别校验、
-401/403 鉴权边界、提交修改申请、重复提交拦截、审核落库、版本快照、重复审核 409、乐观锁版本冲突 409。
+覆盖 87 项断言：主题模块与条目数、环境词条阶段效果、事件-藏品关联（含反查）、通宝/零件类别校验、
+401/403 鉴权边界、提交修改申请、重复提交拦截、审核落库、版本快照、历史版本对比数据、
+管理员回滚、重复审核 409、乐观锁版本冲突 409。
 
 ## 7. 文档
 
