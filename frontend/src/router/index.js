@@ -38,6 +38,12 @@ const routes = [
         meta: { title: '申请审核', icon: 'Checked', requiresAuth: true, requiresAdmin: true }
       },
       {
+        path: 'logs',
+        name: 'logs',
+        component: () => import('@/views/OperationLogView.vue'),
+        meta: { title: '操作日志', icon: 'Document', requiresAuth: true, requiresAdmin: true }
+      },
+      {
         path: 'profile',
         name: 'profile',
         component: () => import('@/views/ProfileView.vue'),

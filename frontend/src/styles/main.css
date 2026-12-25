@@ -127,6 +127,10 @@ body {
   z-index: 1;
 }
 
+.wiki-layout > .el-container {
+  min-width: 0;
+}
+
 .wiki-aside {
   background: var(--wiki-sidebar);
   color: #c9cdd6;
@@ -716,6 +720,10 @@ body {
     padding: 12px;
   }
 
+  .wiki-panel {
+    padding: 12px;
+  }
+
   .relic-grid {
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 10px;
@@ -724,5 +732,114 @@ body {
   .wiki-filter .el-select,
   .wiki-filter .el-input {
     width: 100%;
+  }
+
+  .wiki-filter .el-button {
+    flex: 1 1 auto;
+  }
+
+  .el-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 8px;
+  }
+
+  .el-pagination__total,
+  .el-pagination__sizes {
+    display: none;
+  }
+
+  /* Element Plus 弹窗/抽屉宽度由 CSS 变量或内联宽度控制，移动端统一收窄 */
+  .el-dialog {
+    --el-dialog-width: calc(100vw - 24px) !important;
+    --el-dialog-margin-top: 4vh !important;
+    padding: 14px;
+  }
+
+  .el-dialog__body {
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .el-drawer {
+    width: 94vw !important;
+  }
+
+  .el-drawer__header {
+    padding: 16px 16px 0;
+    margin-bottom: 16px;
+  }
+
+  .el-drawer__body {
+    padding: 0 16px 16px;
+  }
+
+  .el-message-box {
+    --el-messagebox-width: calc(100vw - 32px) !important;
+  }
+
+  .login-card {
+    width: calc(100vw - 32px);
+    max-width: 380px;
+    padding: 26px 20px 20px;
+  }
+
+  .theme-card {
+    padding: 14px 16px;
+  }
+
+  .theme-desc {
+    min-height: 0;
+  }
+
+  .announcement-meta {
+    white-space: normal;
+    text-align: right;
+  }
+}
+
+@media (max-width: 480px) {
+  .wiki-header {
+    padding: 0 10px;
+  }
+
+  .wiki-header-user {
+    gap: 6px;
+  }
+
+  .wiki-header .role-tag {
+    display: none;
+  }
+
+  .wiki-main {
+    padding: 10px;
+  }
+
+  .wiki-panel {
+    padding: 10px;
+  }
+
+  .wiki-page-title {
+    font-size: 17px;
+  }
+
+  .wiki-page-desc {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .aside-footer {
+    display: none;
+  }
+
+  .announcement-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .announcement-meta {
+    white-space: normal;
+    text-align: left;
   }
 }

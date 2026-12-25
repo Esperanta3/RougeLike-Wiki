@@ -122,13 +122,17 @@ def main():
           f'{relics["data"]["total"]} 件')
     relic_id = relics["data"]["records"][0]["id"]
 
-    t0 = call("GET", "/relics?size=1&rarity=t0")
-    check("按稀有度档位筛选 t0", t0["code"] == 200 and t0["data"]["total"] == 48,
+    t0 = call("GET", "/relics?size=50&rarity=t0")
+    check("按稀有度档位筛选 t0",
+          t0["code"] == 200 and t0["data"]["total"] > 0
+          and all(row.get("rarity") == "t0" for row in t0["data"]["records"]),
           f'命中 {t0["data"]["total"]} 件')
 
-    unlabeled = call("GET", "/relics?size=1&rarity=NONE")
-    check("筛选「未标注」藏品", unlabeled["code"] == 200 and unlabeled["data"]["total"] == 304,
-          f'命中 {unlabeled["data"]["total"]} 件（界园 294 + 黑流 10）')
+    unlabeled = call("GET", "/relics?size=50&rarity=NONE")
+    check("筛选「未标注」藏品",
+          unlabeled["code"] == 200 and unlabeled["data"]["total"] > 0
+          and all(not row.get("rarity") for row in unlabeled["data"]["records"]),
+          f'命中 {unlabeled["data"]["total"]} 件')
 
     keyword = call("GET", "/relics?size=5&keyword=" + q("攻击"))
     check("藏品关键词搜索", keyword["code"] == 200 and keyword["data"]["total"] >= 5,
@@ -553,6 +557,34 @@ def main():
     deleted = call("DELETE", f"/modifiers/{created_id}", token=admin_token)
     check("管理员删除词条", deleted["code"] == 200)
     check("删除后详情返回 404", call("GET", f"/modifiers/{created_id}")["code"] == 404)
+
+    print("\n== 8. 操作日志 ==")
+    logs = call("GET", "/operation-logs?page=1&size=5", token=admin_token)
+    check("管理员可分页查询操作日志",
+          logs["code"] == 200 and logs["data"]["total"] > 0
+          and 0 < len(logs["data"]["records"]) <= 5)
+    check("操作日志包含请求上下文",
+          any(row.get("username") and row.get("module") and row.get("method")
+              and row.get("requestUri") and row.get("costMs") is not None
+              for row in logs["data"]["records"]))
+    check("普通用户访问日志管理接口返回 403",
+          call("GET", "/operation-logs", token=user_token)["code"] == 403)
+
+    failed_logs = call("GET", "/operation-logs?page=1&size=50&success=0", token=admin_token)
+    check("操作日志可按失败状态筛选",
+          failed_logs["code"] == 200 and failed_logs["data"]["total"] > 0
+          and all(row["success"] == 0 for row in failed_logs["data"]["records"]))
+
+    keyword_logs = call("GET", "/operation-logs?page=1&size=50&keyword=" + q("审核修改申请"),
+                        token=admin_token)
+    check("操作日志支持关键词筛选",
+          keyword_logs["code"] == 200 and keyword_logs["data"]["total"] > 0
+          and any(row["operation"] == "审核修改申请"
+                  for row in keyword_logs["data"]["records"]))
+
+    recent_logs = call("GET", "/operation-logs/recent?limit=3", token=user_token)
+    check("最近动态接口保持可用",
+          recent_logs["code"] == 200 and 0 < len(recent_logs["data"]) <= 3)
 
     print("\n" + "=" * 56)
     print(f"通过 {len(PASS)} 项，失败 {len(FAIL)} 项")

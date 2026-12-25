@@ -1,19 +1,25 @@
 package com.arknights.wiki.service;
 
+import com.arknights.wiki.common.PageResult;
 import com.arknights.wiki.common.WikiDict;
+import com.arknights.wiki.dto.OperationLogDetailVO;
+import com.arknights.wiki.dto.OperationLogQuery;
 import com.arknights.wiki.dto.OperationLogVO;
 import com.arknights.wiki.entity.SysOperationLog;
 import com.arknights.wiki.entity.SysUser;
 import com.arknights.wiki.mapper.SysOperationLogMapper;
 import com.arknights.wiki.mapper.SysUserMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
 /**
- * 管理员操作动态：从 sys_operation_log 中取最近的成功操作。
+ * 操作日志：管理员分页审计与登录后的管理员动态公告。
  */
 @Service
 @RequiredArgsConstructor
@@ -52,5 +58,48 @@ public class OperationLogService {
             vo.setCreateTime(log.getCreateTime());
             return vo;
         }).toList();
+    }
+
+    /**
+     * 管理员操作日志列表：支持关键词与成功状态筛选，按时间倒序分页。
+     */
+    public PageResult<OperationLogDetailVO> page(OperationLogQuery query) {
+        LambdaQueryWrapper<SysOperationLog> wrapper = Wrappers.<SysOperationLog>lambdaQuery();
+        if (StringUtils.hasText(query.getKeyword())) {
+            String keyword = query.getKeyword().trim();
+            wrapper.and(w -> w.like(SysOperationLog::getUsername, keyword)
+                    .or().like(SysOperationLog::getOperation, keyword)
+                    .or().like(SysOperationLog::getModule, keyword)
+                    .or().like(SysOperationLog::getRequestUri, keyword)
+                    .or().like(SysOperationLog::getIp, keyword)
+                    .or().like(SysOperationLog::getErrorMsg, keyword));
+        }
+        if (query.getSuccess() != null) {
+            wrapper.eq(SysOperationLog::getSuccess, query.getSuccess());
+        }
+        wrapper.orderByDesc(SysOperationLog::getId);
+
+        long current = Math.max(1, query.getPage());
+        long size = Math.min(Math.max(1, query.getSize()), 100);
+        Page<SysOperationLog> page = logMapper.selectPage(new Page<>(current, size), wrapper);
+        return PageResult.of(page, this::toDetailVO);
+    }
+
+    private OperationLogDetailVO toDetailVO(SysOperationLog log) {
+        OperationLogDetailVO vo = new OperationLogDetailVO();
+        vo.setId(log.getId());
+        vo.setUserId(log.getUserId());
+        vo.setUsername(log.getUsername());
+        vo.setModule(log.getModule());
+        vo.setOperation(log.getOperation());
+        vo.setMethod(log.getMethod());
+        vo.setRequestUri(log.getRequestUri());
+        vo.setRequestParam(log.getRequestParam());
+        vo.setIp(log.getIp());
+        vo.setCostMs(log.getCostMs());
+        vo.setSuccess(log.getSuccess());
+        vo.setErrorMsg(log.getErrorMsg());
+        vo.setCreateTime(log.getCreateTime());
+        return vo;
     }
 }

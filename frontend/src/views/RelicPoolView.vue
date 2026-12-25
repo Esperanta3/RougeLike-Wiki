@@ -384,11 +384,17 @@ async function toggleFavorite(relic) {
     return
   }
   const { data } = await relicApi.toggleFavorite(relic.id)
-  relic.favorite = data
+  const listItem = list.value.find((item) => item.id === relic.id)
+  if (listItem) {
+    listItem.favorite = data
+  }
   if (detail.value && detail.value.id === relic.id) {
     detail.value.favorite = data
   }
   ElMessage.success(data ? '已加入收藏' : '已取消收藏')
+  if (query.onlyFavorite && !data) {
+    await loadList()
+  }
 }
 
 function openEditRequest() {
