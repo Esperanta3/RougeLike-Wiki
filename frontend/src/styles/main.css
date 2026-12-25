@@ -393,6 +393,8 @@ body {
   margin-top: 10px;
   font-size: 13px;
   line-height: 1.6;
+  /* 统一预留两行效果文本的高度：一行与两行效果的卡片保持等高 */
+  min-height: 3.2em;
   color: var(--wiki-text-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
