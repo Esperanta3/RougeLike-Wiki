@@ -124,15 +124,21 @@
 
         <p class="detail-section-title">价格与交换</p>
         <div class="detail-text">
-          <div>行商价格：<strong>{{ detail.price ?? '—' }}</strong></div>
-          <div v-if="showTradePrice">
-            易与价格：<strong>{{ detail.tradePrice ?? '—' }}</strong>
-          </div>
-          <div>
-            失与得交换：
-            <strong v-if="detail.tradeable === 1">可交换</strong>
-            <strong v-else-if="detail.tradeable === 0">不可交换</strong>
-            <span v-else class="placeholder">待补充</span>
+          <div class="price-list">
+            <div class="price-row">
+              <span class="price-label">行商价格：</span>
+              <strong>{{ detail.price != null ? `${detail.price}源石锭` : '—' }}</strong>
+            </div>
+            <div v-if="showTradePrice" class="price-row">
+              <span class="price-label">易与价格：</span>
+              <strong>{{ detail.tradePrice != null ? `${detail.tradePrice}生命值` : '—' }}</strong>
+            </div>
+            <div class="price-row">
+              <span class="price-label">失与得交换：</span>
+              <strong v-if="detail.tradeable === 1">可交换</strong>
+              <strong v-else-if="detail.tradeable === 0">不可交换</strong>
+              <span v-else class="placeholder">待补充</span>
+            </div>
           </div>
           <div v-if="detail.remark" style="margin-top: 6px">备注：{{ detail.remark }}</div>
         </div>
@@ -481,6 +487,23 @@ async function saveAdminForm() {
 .muted {
   font-size: 12px;
   color: var(--wiki-text-muted);
+}
+
+.price-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.price-label {
+  flex: 0 0 6.2em;
+  white-space: nowrap;
 }
 
 .clickable-item {

@@ -93,7 +93,7 @@
 | `onlyFavorite` | boolean | 仅看当前用户收藏（需登录） |
 | `page` / `size` | long | 默认 1 / 12，size 上限 100 |
 
-**藏品返回字段补充**：`code`（编号）、`price`（行商价格）、`tradePrice`（易与价格）、
+**藏品返回字段补充**：`code`（编号）、`price`（行商价格，数值单位为源石锭）、`tradePrice`（易与价格，数值单位为生命值）、
 `tradeable`（1 可交换 / 0 不可 / null 未标注）、`remark`、`rarityLabel`（缺失时返回「待补充」）。
 `tradePrice` 是「岁的界园志异」特有的易与价格，黑流树海的藏品详情不展示该字段。
 
