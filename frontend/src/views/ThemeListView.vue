@@ -21,6 +21,13 @@
           <el-icon class="theme-arrow"><ArrowRight /></el-icon>
         </div>
 
+        <img
+          v-if="theme.coverUrl"
+          class="theme-cover"
+          :src="theme.coverUrl"
+          :alt="`${theme.name}主题图`"
+        />
+
         <p class="theme-desc">{{ theme.description }}</p>
 
         <div class="theme-modules">
@@ -165,6 +172,17 @@ function enter(theme) {
 
 .theme-arrow {
   color: #8a929c;
+}
+
+.theme-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin: 12px 0 10px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--wiki-border-soft);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .theme-desc {

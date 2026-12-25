@@ -53,6 +53,7 @@
 [
   {
     "id": 1, "code": "IS6", "name": "岁的界园志异",
+    "coverUrl": "/themes/jieyuan.jpg",
     "modules": [
       { "code": "RELIC", "name": "收藏品", "enabled": true,  "count": 294 },
       { "code": "EVENT", "name": "事件",   "enabled": true,  "count": 39 },

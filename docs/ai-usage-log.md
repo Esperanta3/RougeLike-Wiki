@@ -659,3 +659,32 @@ is_modifier(theme_id, kind, name, description)     -- kind: UTOPIA/DYSTOPIA/SHIS
   越权字段被过滤、可空字段通过显式 null 清空、回滚能恢复扩展字段；
 - 前端 `npm run build` 通过；
 - 单独验证 `diffSnapshots`：只传 name 时没有差异；显式 null 才显示为清空。
+
+---
+
+## 记录 21 | 2026-12-25 | 主题卡片增加封面图
+
+### 1. 问题 / 需求描述
+
+主题卡片目前只有文字，需要插入对应的模式宣传图：黑流树海使用 P1，界园使用 P2。
+图片位置要求在主题标题下方、介绍文字上方。
+
+### 2. 使用的 Prompt
+
+```
+为主题卡片插入对应的主题图片，插入在主题标签下方，介绍文字上方。
+黑流树海用 P1，界园用 P2。
+```
+
+### 3. 实现
+
+- 两张图片放入 `frontend/public/themes/`（静态资源由 Vite 直接提供）；
+- `db/seed.sql` 与当前数据库中的 `is_theme.cover_url` 分别写入
+  `/themes/blackflow.jpg`、`/themes/jieyuan.jpg`；
+- `ThemeListView.vue` 在标题下方渲染 `theme.coverUrl`，使用 3:2 比例和圆角裁切；
+- 接口原本已经返回 `coverUrl`，本次无需修改后端逻辑。
+
+### 4. 验证
+
+- 数据库确认两个主题的 `cover_url` 与图片文件一一对应；
+- 前端 `npm run build` 通过，构建产物包含两张主题图。
